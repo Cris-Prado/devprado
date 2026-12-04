@@ -1,1 +1,29 @@
-<p>dashboard works!</p>
+﻿<section class="dashboard" aria-labelledby="dashboard-title">
+  <header>
+    <div><span class="eyebrow">VISÃO GERAL</span><h1 id="dashboard-title">Dashboard</h1><p>Acompanhe o progresso das suas tarefas.</p></div>
+    <button type="button" (click)="load()">Atualizar relatório</button>
+  </header>
+  @if (error()) {
+    <p class="error" role="alert">{{ error() }}</p>
+  } @else {
+    <section class="report" aria-labelledby="report-title" aria-live="polite">
+      <div class="report-heading">
+        <div><h2 id="report-title">Relatório de tarefas</h2><p>Distribuição por status no Kanban</p></div>
+        <div class="total"><strong>{{ total() }}</strong><span>Total de tarefas</span></div>
+      </div>
+      <div class="cards">
+        @for (card of cards(); track card.status) {
+          <article [class]="'status-card ' + card.status">
+            <h3><span class="dot" aria-hidden="true"></span>{{ card.label }}</h3>
+            <strong>{{ card.count }}</strong>
+            <div class="track" aria-hidden="true"><div [style.width.%]="total() ? card.count / total() * 100 : 0"></div></div>
+            <span class="fraction">{{ card.count }} de {{ total() }} tarefas</span>
+          </article>
+        }
+      </div>
+      @if (counts().other) { <p class="note">Outros status do Kanban: <strong>{{ counts().other }}</strong> tarefa(s).</p> }
+      @if (!total()) { <p class="empty">Nenhuma tarefa cadastrada. Adicione tarefas para acompanhar seu progresso aqui.</p> }
+      <p class="note">Atrasadas são as tarefas na coluna “Atrasadas” do Kanban. A data de início não é considerada um prazo de entrega.</p>
+    </section>
+  }
+</section>

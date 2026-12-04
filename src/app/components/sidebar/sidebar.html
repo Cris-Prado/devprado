@@ -6,12 +6,9 @@
   (click)="closeMenu.emit()"></button>
 }
 
-<aside
-  id="app-sidebar"
-  class="sidebar"
-  [class.is-open]="open">
+<aside id="app-sidebar" class="sidebar" [class.is-open]="open">
   <div class="sidebar-header">
-    <a routerLink="/dashboard" class="brand" (click)="closeMenu.emit()">
+    <a routerLink="/dashboard" class="brand" (click)="navigate.emit()">
       <span class="brand-icon" aria-hidden="true">D</span>
 
       <span class="brand-name">
@@ -20,10 +17,7 @@
       </span>
     </a>
 
-    <button
-      class="close-button"
-      type="button"
-      aria-label="Fechar menu"
+    <button class="close-button" type="button" aria-label="Fechar menu"
       (click)="closeMenu.emit()">
       ×
     </button>
@@ -36,7 +30,7 @@
       routerLink="/dashboard"
       routerLinkActive="active"
       ariaCurrentWhenActive="page"
-      (click)="closeMenu.emit()">
+      (click)="navigate.emit()">
       <svg viewBox="0 0 24 24" aria-hidden="true">
         <rect x="3" y="3" width="7" height="7" rx="1.5" />
         <rect x="14" y="3" width="7" height="7" rx="1.5" />
@@ -47,35 +41,57 @@
       Dashboard
     </a>
 
-    <a
-      routerLink="/notes"
-      routerLinkActive="active"
+    <a routerLink="/tarefas" routerLinkActive="active"
       ariaCurrentWhenActive="page"
-      (click)="closeMenu.emit()">
+      (click)="navigate.emit()">
       <svg viewBox="0 0 24 24" aria-hidden="true">
-        <path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9Z" />
-        <path d="M14 3v6h6M8 13h8M8 17h5" />
+        <path
+          d="m4 6 2 2 4-4M13 6h7M4 12l2 2 4-4M13 12h7M4 18l2 2 4-4M13 18h7" />
       </svg>
-
-      Anotações
+      Tarefas
     </a>
-
-    <span class="menu-label secondary-label">PREFERÊNCIAS</span>
-
+    <a routerLink="/kanban" routerLinkActive="active"
+      ariaCurrentWhenActive="page" (click)="navigate.emit()">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18"
+          height="18" rx="2" /><path
+          d="M9 3v18M15 3v18M6 7v4M12 7v7M18 7v3" /></svg>
+      Kanban
+    </a>
     <a
-      routerLink="/settings"
+      routerLink="/chamados"
       routerLinkActive="active"
       ariaCurrentWhenActive="page"
-      (click)="closeMenu.emit()">
-      <svg viewBox="0 0 24 24" aria-hidden="true">
-        <path d="M4 7h16M4 17h16" />
-        <circle cx="9" cy="7" r="3" />
-        <circle cx="15" cy="17" r="3" />
+      (click)="navigate.emit()">
+      <svg
+        viewBox="0 0 24 24"
+        width="24"
+        height="24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true">
+        <path
+          d="M4 6h16a2 2 0 0 1 2 2v1a3 3 0 0 0 0 6v1a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-1a3 3 0 0 0 0-6V8a2 2 0 0 1 2-2Z" />
+        <path d="M15 9v.5m0 2.25v.5m0 2.25v.5" />
       </svg>
-
-      Configurações
+      Chamados
     </a>
   </nav>
+
+  <div class="logout">
+    <button class="logout-button" type="button" (click)="logout()">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path
+          d="M9 5H5a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h4M14 8l4 4-4 4M8 12h12" />
+      </svg>
+      <span>Sair da conta</span>
+    </button>
+    @if (logoutError()) {
+    <p role="alert">{{ logoutError() }}</p>
+    }
+  </div>
 
   <div class="sidebar-footer">
     <span class="status-dot" aria-hidden="true"></span>

@@ -1,0 +1,116 @@
+<section class="tarefas-page" aria-labelledby="page-title">
+  <header class="page-header">
+    <div>
+      <span class="eyebrow">SEU ESPAÇO DE TRABALHO</span>
+      <h1 id="page-title">Tarefas</h1>
+      <p>Organize suas ideias e defina o que vem primeiro.</p>
+    </div>
+    <span class="task-count" aria-live="polite">{{ tarefas().length }} tarefa(s)</span>
+  </header>
+
+  <div class="tasks-layout">
+    <div class="task-controls">
+    <section class="panel" aria-labelledby="form-title">
+      <h2 id="form-title">{{ editandoId() !== null ? 'Editar tarefa' : 'Nova tarefa' }}</h2>
+      <p class="section-description">{{ editandoId() !== null ? 'Altere os dados e salve a tarefa.' : 'Preencha os campos para adicionar um item.' }}</p>
+      <form #form="ngForm" (ngSubmit)="adicionar(form)">
+        <div class="field">
+          <label for="titulo">Título do item</label>
+          <input id="titulo" name="titulo" [(ngModel)]="titulo" required maxlength="120"
+            placeholder="Ex.: Planejar a próxima entrega" />
+        </div>
+        <div class="field">
+          <label for="descricao">Descrição</label>
+          <textarea id="descricao" name="descricao" [(ngModel)]="descricao" required
+            maxlength="2000" rows="4" placeholder="Descreva o que precisa ser feito..."></textarea>
+        </div>
+        <div class="form-row">
+          <div class="field">
+            <label for="dataInicio">Data de início</label>
+            <input id="dataInicio" name="dataInicio" type="date" [(ngModel)]="dataInicio" required />
+          </div>
+          <div class="field">
+            <label for="prioridade">Prioridade</label>
+            <select id="prioridade" name="prioridade" [(ngModel)]="prioridade" required>
+              <option value="Baixa">Baixa</option>
+              <option value="Média">Média</option>
+              <option value="Alta">Alta</option>
+            </select>
+          </div>
+        </div>
+        <button type="submit" [disabled]="form.invalid || !titulo.trim() || !descricao.trim()">
+          {{ editandoId() !== null ? 'Salvar alterações' : 'Adicionar tarefa' }}
+        </button>
+        @if (editandoId() !== null) {
+          <button class="clear-filters" type="button" (click)="cancelarEdicao(form)">Cancelar edição</button>
+        }
+        <p class="session-note">As tarefas ficam salvas neste navegador, mesmo ao recarregar a página.</p>
+        @if (storageError()) {
+          <p class="storage-error" role="alert">{{ storageError() }}</p>
+        }
+      </form>
+    </section>
+      <section class="panel filters" aria-labelledby="filter-title">
+        <h2 id="filter-title">Pesquisar tarefas</h2>
+        <div class="field">
+          <label for="filter-title-input">Título do item</label>
+          <input id="filter-title-input" type="search" placeholder="Pesquisar pelo título..."
+            [ngModel]="filtroTitulo()" (ngModelChange)="filtroTitulo.set($event)" />
+        </div>
+        <div class="form-row">
+          <div class="field">
+            <label for="filter-date">Data de início</label>
+            <input id="filter-date" type="date" [ngModel]="filtroData()" (ngModelChange)="filtroData.set($event)" />
+          </div>
+          <div class="field">
+            <label for="filter-priority">Prioridade</label>
+            <select id="filter-priority" [ngModel]="filtroPrioridade()" (ngModelChange)="filtroPrioridade.set($event)">
+              <option value="">Todas</option><option value="Baixa">Baixa</option>
+              <option value="Média">Média</option><option value="Alta">Alta</option>
+            </select>
+          </div>
+        </div>
+        <button class="clear-filters" type="button" (click)="limparFiltros()">Limpar filtros</button>
+      </section>
+    </div>
+
+    <section class="task-list" aria-labelledby="list-title">
+      <h2 id="list-title">Minhas tarefas</h2>
+      <p class="results-count" aria-live="polite">{{ tarefasFiltradas().length }} de {{ tarefas().length }} tarefa(s)</p>
+      <p class="session-note" role="status">{{ aviso() }}</p>
+      @for (tarefa of tarefasFiltradas(); track tarefa.id) {
+        <article class="task-card">
+          <div class="task-heading">
+            <h3>{{ tarefa.titulo }}</h3>
+            <span class="priority" [class.high]="tarefa.prioridade === 'Alta'"
+              [class.medium]="tarefa.prioridade === 'Média'"
+              [class.low]="tarefa.prioridade === 'Baixa'">{{ tarefa.prioridade }}</span>
+          </div>
+          <p class="task-description">{{ tarefa.descricao }}</p>
+          <div class="task-date">Início: <time [attr.datetime]="tarefa.dataInicio">{{ tarefa.dataInicio | date:'dd/MM/yyyy' }}</time></div>
+          <div class="task-actions">
+          <button class="edit-task" type="button" (click)="editar(tarefa, form)" [attr.aria-label]="'Editar tarefa ' + tarefa.titulo">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m16 3 5 5-12 12H4v-5L16 3ZM13 6l5 5" /></svg>
+            Editar tarefa
+          </button>
+          <button class="delete-task" type="button" (click)="excluir(tarefa.id, form)" [attr.aria-label]="'Excluir tarefa ' + tarefa.titulo">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M9 6V4h6v2M5 6l1 14h12l1-14M10 10v6M14 10v6" /></svg>
+            Excluir tarefa
+          </button>
+          </div>
+        </article>
+      } @empty {
+        <div class="empty-state">
+          <span class="empty-icon" aria-hidden="true">✓</span>
+          @if (tarefas().length) {
+            <h3>Nenhuma tarefa encontrada</h3>
+            <p>Altere os filtros para encontrar o que procura.</p>
+          } @else {
+            <h3>Tudo pronto para começar</h3>
+            <p>Adicione sua primeira tarefa para organizar seus próximos passos.</p>
+          }
+        </div>
+      }
+    </section>
+  </div>
+</section>
