@@ -14,3 +14,25 @@
   --secondary-color: oklch(54.1% 0.281 293.009);
 
 }
+:root {
+  color-scheme: light;
+  --surface: #ffffff;
+  --page-bg: #f7f8fc;
+  --surface-hover: #f6f7fb;
+  --text: #172033;
+  --muted: #64748b;
+  --border: #e8ecf2;
+  --accent: #7357e8;
+  --accent-bg: #eee9ff;
+}
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --surface: #1e293b;
+  --page-bg: #0f172a;
+  --surface-hover: #29364b;
+  --text: #f1f5f9;
+  --muted: #a8b5c9;
+  --border: #3b4960;
+  --accent: #b6a2ff;
+  --accent-bg: #382e58;
+}

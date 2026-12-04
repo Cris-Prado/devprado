@@ -10,11 +10,8 @@ import { RouterLink } from '@angular/router';
 export class LoginForms {
   @Input() title: string = '';
   @Input() descriptionPage: string = '';
-  @Input() btnText: string = '';
   @Input() subtitle: string = '';
   @Input() subDescriptionPage: string = '';
   @Input() btnNavigation = '';
   @Input() navigationLink = '/';
-  @Input() formId: string | null = null;
-  @Input() submitDisabled = false;
 }

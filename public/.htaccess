@@ -4,5 +4,5 @@ RewriteCond %{REQUEST_FILENAME} !-d
 RewriteRule ^ index.html [L]
 
 <IfModule mod_headers.c>
-  Header always set X-Robots-Tag "noindex" "expr=%{THE_REQUEST} =~ m#^[A-Z]+[[:space:]]+/(login|register|dashboard|auth)([/?[:space:]]|$)#"
+  Header always set X-Robots-Tag "noindex" "expr=%{THE_REQUEST} =~ m#^[A-Z]+[[:space:]]+/(login|register|dashboard|tarefas|kanban|chamados|auth)([/?[:space:]]|$)#"
 </IfModule>

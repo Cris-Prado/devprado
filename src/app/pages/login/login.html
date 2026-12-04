@@ -1,38 +1,44 @@
 <app-login-forms
   [title]="'Entrar'"
   [descriptionPage]="'Por favor, insira suas credenciais'"
-  [btnText]="busy() ? 'Aguarde…' : 'Entrar'"
-  [submitDisabled]="busy()"
-  formId="devprado-login"
   [subtitle]="'Bem-vindo de volta'"
   [subDescriptionPage]="'Insira seus dados para continuar'"
   btnNavigation="Criar uma conta"
-  navigationLink="/register">
-  <form id="devprado-login" (submit)="signIn($event)">
+  navigationLink="/register"
+>
+  <form [formGroup]="form" (ngSubmit)="submit()">
     <app-input-label
-      id="email"
+      formControlName="email"
+      autocomplete="email"
+      inputId="email"
       label="Email"
       type="email"
-      autocomplete="username"
-      [required]="true"
-      placeholder="Insira seu email">
+      placeholder="Insira seu email"
+    >
       <app-icon name="user"></app-icon>
     </app-input-label>
 
     <app-input-label
-      id="password"
+      formControlName="password"
+      autocomplete="current-password"
+      inputId="password"
       label="Senha"
       type="password"
-      autocomplete="current-password"
-      [required]="true"
-      placeholder="Insira sua senha">
+      placeholder="Insira sua senha"
+    >
       <app-icon name="lock"></app-icon>
     </app-input-label>
     @if (error()) {
       <p role="alert">{{ error() }}</p>
     }
+    @if (message()) {
+      <p role="status">{{ message() }}</p>
+    }
+    <button type="submit" [disabled]="busy()">{{ busy() ? 'Aguarde...' : 'Entrar' }}</button>
+    <div class="auth-divider" aria-hidden="true">ou</div>
+    <button class="google-button" type="button" [disabled]="busy()" (click)="loginWithGoogle()">
+      <span class="google-mark" aria-hidden="true">G</span>
+      Continuar com Google
+    </button>
   </form>
-  <button auth-actions type="button" class="google-button" [disabled]="busy()" (click)="signInWithGoogle()">
-    Entrar com Google
-  </button>
 </app-login-forms>

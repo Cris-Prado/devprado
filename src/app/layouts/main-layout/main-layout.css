@@ -1,15 +1,18 @@
-@import url('../../../styles/variables.css');
+
 
 :host {
   display: block;
   min-height: 100dvh;
-  background: #f7f8fc;
+  background: var(--page-bg);
+  color: var(--text);
   font-family: var(--font-poppins);
 }
 
 .container {
   min-height: 100dvh;
-  margin-left: 250px;
+  min-width: 0;
+  margin-left: 0;
+  transition: margin-left 200ms ease;
 }
 
 .page-content {
@@ -20,8 +23,10 @@
   box-sizing: border-box;
 }
 
+.sidebar-open .container { margin-left: 250px; }
+
 @media (max-width: 768px) {
-  .container {
+  .sidebar-open .container {
     margin-left: 0;
   }
 
@@ -29,3 +34,9 @@
     padding: 20px 16px;
   }
 }
+.page-content {
+  background-color: var(--page-bg);
+  color: var(--text);
+}
+
+@media (prefers-reduced-motion: reduce) { .container { transition: none; } }

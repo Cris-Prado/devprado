@@ -15,8 +15,8 @@
   padding: 16px 32px;
   box-sizing: border-box;
 
-  background: #ffffff;
-  border-bottom: 1px solid #e8ecf2;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
 }
 
 .navbar-start {
@@ -40,12 +40,12 @@
   border: 1px solid transparent;
   border-radius: 10px;
 
-  background: #f6f7fb;
-  color: #8b95a7;
+  background: var(--surface-hover);
+  color: var(--muted);
 }
 
 .search:focus-within {
-  border-color: #7357e8;
+  border-color: var(--accent);
 }
 
 .search input {
@@ -56,13 +56,13 @@
   outline: none;
 
   background: transparent;
-  color: #172033;
+  color: var(--text);
   font: inherit;
   font-size: 13px;
 }
 
 .search input::placeholder {
-  color: #8b95a7;
+  color: var(--muted);
 }
 
 svg {
@@ -84,7 +84,7 @@ svg {
   flex-shrink: 0;
 
   border-radius: 10px;
-  color: #172033;
+  color: var(--text);
   text-decoration: none;
 }
 
@@ -101,7 +101,7 @@ svg {
 }
 
 .profile-info small {
-  color: #8b95a7;
+  color: var(--muted);
   font-size: 11px;
 }
 
@@ -113,19 +113,22 @@ svg {
   height: 42px;
   border-radius: 50%;
 
-  background: #eee9ff;
-  color: #7357e8;
+  background: var(--accent-bg);
+  color: var(--accent);
   font-size: 13px;
   font-weight: 700;
 }
 
 .menu-button {
-  display: none;
+  display: grid; place-items: center; flex-shrink: 0;
+  width: 40px; height: 40px; padding: 0;
+  border: 1px solid var(--border); border-radius: 10px;
+  background: var(--surface); color: var(--text); cursor: pointer;
 }
 
 .profile:focus-visible,
 .menu-button:focus-visible {
-  outline: 3px solid #7357e8;
+  outline: 3px solid var(--accent);
   outline-offset: 3px;
 }
 
@@ -148,11 +151,11 @@ svg {
     width: 40px;
     height: 40px;
     padding: 0;
-    border: 1px solid #e8ecf2;
+    border: 1px solid var(--border);
     border-radius: 10px;
 
-    background: white;
-    color: #64748b;
+    background: var(--surface);
+    color: var(--muted);
     cursor: pointer;
   }
 
@@ -169,3 +172,24 @@ svg {
     height: 38px;
   }
 }
+.theme-button {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--text);
+  cursor: pointer;
+}
+.theme-button:hover { background: var(--surface-hover); }
+.theme-button:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.profile-info { min-width: 0; max-width: min(30vw, 260px); }
+.profile-info strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

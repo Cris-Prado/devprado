@@ -5,10 +5,6 @@
 
     <div class="content">
       <ng-content></ng-content>
-      <button class="btn" [type]="formId ? 'submit' : 'button'" [attr.form]="formId" [disabled]="submitDisabled">
-        {{ btnText }}
-      </button>
-      <ng-content select="[auth-actions]"></ng-content>
       <a class="navigation" [routerLink]="navigationLink">
         {{ btnNavigation }}
       </a>
@@ -17,6 +13,6 @@
   <section class="auth-section">
     <h2>{{ subtitle }}</h2>
     <p>{{ subDescriptionPage }}</p>
-    <img src="auth-image.svg" alt="mulher autenticando">
+    <img src="auth-image.svg" alt="mulher autenticando" />
   </section>
 </main>

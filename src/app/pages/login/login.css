@@ -1,13 +1,47 @@
-form{
-  display: flex;
-  flex-direction: column; 
-  gap: 20px;
+form {
+  display: grid;
+  gap: 16px;
+}
+button {
+  padding: 12px;
+  border: 0;
+  border-radius: 5px;
+  cursor: pointer;
+  background: var(--primary-color);
+  color: white;
+}
+button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+[role='alert'] {
+  color: #b42318;
+}
+
+.auth-divider {
+  text-align: center;
+  color: #475467;
 }
 .google-button {
-  padding: 10px;
-  border: 1px solid currentColor;
-  border-radius: 5px;
-  background: transparent;
-  color: inherit;
-  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 44px;
+  font-weight: 600;
+  background: #fff;
+  color: #1f2937;
+  border: 1px solid #d0d5dd;
+}
+.google-button:hover:not(:disabled) {
+  background: #f9fafb;
+}
+.google-button:focus-visible {
+  outline: 3px solid var(--primary-color);
+  outline-offset: 3px;
+}
+
+.google-mark {
+  color: #1a57bd;
+  font: 700 20px/1 Arial, sans-serif;
 }

@@ -1,16 +1,13 @@
-<div class="app">
-  
-  <app-sidebar
-    [open]="sidebarOpen"
-    (closeMenu)="closeSidebar()"
-  />
+<div class="app" [class.sidebar-open]="sidebarOpen">
+  <app-sidebar [open]="sidebarOpen" (closeMenu)="closeSidebar()" (navigate)="onNavigate()" />
 
   <div class="container">
     <app-navbar
-      userName="Cristiano Prado"
-      initials="CP"
+      [userName]="userName()"
+      [initials]="initials()"
       [menuOpen]="sidebarOpen"
-      (toggleMenu)="toggleSidebar()" />
+      (toggleMenu)="toggleSidebar()"
+    />
 
     <main class="page-content">
       <router-outlet />
