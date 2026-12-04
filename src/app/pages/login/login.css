@@ -3,3 +3,11 @@ form{
   flex-direction: column; 
   gap: 20px;
 }
+.google-button {
+  padding: 10px;
+  border: 1px solid currentColor;
+  border-radius: 5px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}

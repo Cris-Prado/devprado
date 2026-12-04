@@ -5,7 +5,10 @@
 
     <div class="content">
       <ng-content></ng-content>
-      <button class="btn">{{btnText}}</button>
+      <button class="btn" [type]="formId ? 'submit' : 'button'" [attr.form]="formId" [disabled]="submitDisabled">
+        {{ btnText }}
+      </button>
+      <ng-content select="[auth-actions]"></ng-content>
       <a class="navigation" [routerLink]="navigationLink">
         {{ btnNavigation }}
       </a>

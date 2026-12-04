@@ -15,4 +15,6 @@ export class LoginForms {
   @Input() subDescriptionPage: string = '';
   @Input() btnNavigation = '';
   @Input() navigationLink = '/';
+  @Input() formId: string | null = null;
+  @Input() submitDisabled = false;
 }

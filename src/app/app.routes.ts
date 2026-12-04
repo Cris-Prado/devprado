@@ -1,5 +1,5 @@
 import { Routes } from '@angular/router';
-import { Login } from './pages/login/login';
+import { authChildGuard } from './core/guards/auth-guard';
 import { Register } from './pages/register/register';
 import { MainLayout } from './layouts/main-layout/main-layout';
 import { Dashboard } from './pages/dashboard/dashboard';
@@ -14,7 +14,12 @@ export const routes: Routes = [
   {
     path: 'login',
     title: 'Entrar | DevPrado',
-    component: Login
+    loadComponent: () => import('./pages/login/login').then((module) => module.Login),
+  },
+  {
+    path: 'auth/callback',
+    title: 'Autenticação | DevPrado',
+    loadComponent: () => import('./features/auth/auth-callback/auth-callback').then((module) => module.AuthCallback),
   },
   {
     path: 'register',
@@ -24,6 +29,7 @@ export const routes: Routes = [
   {
     path: '',
     component: MainLayout,
+    canActivateChild: [authChildGuard],
     children: [
       {
         path: '',

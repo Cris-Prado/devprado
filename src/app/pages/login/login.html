@@ -1,16 +1,20 @@
 <app-login-forms
   [title]="'Entrar'"
   [descriptionPage]="'Por favor, insira suas credenciais'"
-  [btnText]="'Entrar'"
+  [btnText]="busy() ? 'Aguarde…' : 'Entrar'"
+  [submitDisabled]="busy()"
+  formId="devprado-login"
   [subtitle]="'Bem-vindo de volta'"
   [subDescriptionPage]="'Insira seus dados para continuar'"
   btnNavigation="Criar uma conta"
   navigationLink="/register">
-  <form>
+  <form id="devprado-login" (submit)="signIn($event)">
     <app-input-label
       id="email"
       label="Email"
       type="email"
+      autocomplete="username"
+      [required]="true"
       placeholder="Insira seu email">
       <app-icon name="user"></app-icon>
     </app-input-label>
@@ -19,8 +23,16 @@
       id="password"
       label="Senha"
       type="password"
+      autocomplete="current-password"
+      [required]="true"
       placeholder="Insira sua senha">
       <app-icon name="lock"></app-icon>
     </app-input-label>
+    @if (error()) {
+      <p role="alert">{{ error() }}</p>
+    }
   </form>
+  <button auth-actions type="button" class="google-button" [disabled]="busy()" (click)="signInWithGoogle()">
+    Entrar com Google
+  </button>
 </app-login-forms>

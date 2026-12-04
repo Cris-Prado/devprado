@@ -12,4 +12,6 @@ export class InputLabel {
   @Input() label: string = '';
   @Input() type: string = '';
   @Input() placeholder: string = '';
+  @Input() autocomplete: string | null = null;
+  @Input() required = false;
 }

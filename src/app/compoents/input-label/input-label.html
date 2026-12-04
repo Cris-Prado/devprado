@@ -1,9 +1,9 @@
 <div class="content">
-  <label for="{{id}}">{{ label }}</label>
+  <label [attr.for]="id + '-input'">{{ label }}</label>
   <div class="wrapper-inp">
     <div class="icon">
       <ng-content></ng-content>
     </div>
-    <input class="input" type="{{type}}" id="{{id}}" placeholder="{{placeholder}}">
+    <input class="input" type="{{type}}" [id]="id + '-input'" [attr.name]="id" placeholder="{{placeholder}}" [attr.autocomplete]="autocomplete" [required]="required">
   </div>
 </div>
