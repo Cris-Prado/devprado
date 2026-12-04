@@ -1,3 +1,4 @@
+import { DOCUMENT } from '@angular/common';
 import { AuthService } from '../../core/services/auth';
 import { Component, HostListener, inject, computed, signal } from '@angular/core';
 import { Router, RouterOutlet } from '@angular/router';
@@ -19,16 +20,23 @@ export class MainLayout {
       this.auth.user()?.user_metadata?.['full_name'] || this.auth.user()?.email || 'Minha conta',
   );
   readonly initials = computed(() => this.userName().slice(0, 2).toUpperCase());
-  async logout(): Promise<void> {
-    this.logoutError.set('');
-    try {
-      await this.auth.logout();
-      await this.router.navigateByUrl('/login');
-    } catch {
-      this.logoutError.set('Não foi possível sair. Tente novamente.');
+ 
+  private readonly document = inject(DOCUMENT);
+  private mobile = (this.document.defaultView?.innerWidth ?? 1024) <= 768;
+  sidebarOpen = !this.mobile;
+
+  @HostListener('window:resize')
+  onResize(): void {
+    const mobile = (this.document.defaultView?.innerWidth ?? 1024) <= 768;
+    if (mobile !== this.mobile) {
+      this.mobile = mobile;
+      this.sidebarOpen = !mobile;
     }
   }
-  sidebarOpen = false;
+
+  onNavigate(): void {
+    if (this.mobile) this.closeSidebar();
+  }
 
   toggleSidebar(): void {
     this.sidebarOpen = !this.sidebarOpen;

@@ -17,10 +17,19 @@ export const routes: Routes = [
     loadComponent: () => import('./layouts/main-layout/main-layout').then((m) => m.MainLayout),
     canActivateChild: [authChildGuard],
     children: [
+      {
+        path: 'tarefas',
+        loadComponent: () => import('./pages/tarefas/tarefas').then((m) => m.Tarefas),
+      },
+      { path: 'kanban', loadComponent: () => import('./pages/kanban/kanban').then((m) => m.Kanban) },
       { path: '', pathMatch: 'full', redirectTo: 'dashboard' },
       {
         path: 'dashboard',
         loadComponent: () => import('./pages/dashboard/dashboard').then((m) => m.Dashboard),
+      },
+      {
+        path: 'chamados',
+        loadComponent: () => import('./pages/chamados/chamados').then((m) => m.Chamados),
       },
     ],
   },

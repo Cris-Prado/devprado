@@ -1,0 +1,37 @@
+<section>
+  <header class="page-header">
+    <div><span class="eyebrow">Anote seus chamados do dia dia</span><h1
+        id="kanban-title">Chamados</h1>
+      <p>Organize seus chamados de forma prática e eficiente.</p></div>
+  </header>
+
+  <div class="content">
+    <form action="">
+      <div class="wrapper">
+        <label for="name">Nome da pessoa</label><br>
+        <input type="text" id="name" name="name" placeholder="Fulano de tal">
+      </div>
+      <div class="wrapper">
+        <label for="title">Título do chamado</label><br>
+        <input type="text" id="title" name="title" placeholder="Título do chamado">
+      </div>
+      <div class="wrapper">
+        <label for="start-date">Data de Inicio</label><br>
+        <input type="date" id="start-date" name="start-date" >
+      </div>
+      <div class="wrapper">
+        <label for="priority">Prioridade</label><br>
+        <select id="priority" name="priority">
+          <option value="alta">Alta</option>
+          <option value="media">Média</option>
+          <option value="baixa">Baixa</option>
+        </select>
+      </div>
+      <div class="wrapper">
+        <label for="description">Descrição do chamado</label><br>
+        <textarea id="description" name="description" aria-label="Descrição do chamado" placeholder="Descreva o chamado aqui"></textarea>
+      </div>
+      <button type="submit">Adicionar Chamado</button>
+    </form>
+  </div>
+</section>

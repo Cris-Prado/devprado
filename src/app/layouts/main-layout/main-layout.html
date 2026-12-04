@@ -1,5 +1,5 @@
-<div class="app">
-  <app-sidebar [open]="sidebarOpen" (closeMenu)="closeSidebar()" />
+<div class="app" [class.sidebar-open]="sidebarOpen">
+  <app-sidebar [open]="sidebarOpen" (closeMenu)="closeSidebar()" (navigate)="onNavigate()" />
 
   <div class="container">
     <app-navbar
@@ -10,10 +10,6 @@
     />
 
     <main class="page-content">
-      <button type="button" (click)="logout()">Sair da conta</button>
-      @if (logoutError()) {
-        <p role="alert">{{ logoutError() }}</p>
-      }
       <router-outlet />
     </main>
   </div>
