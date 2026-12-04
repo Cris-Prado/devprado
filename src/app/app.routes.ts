@@ -7,15 +7,18 @@ import { Dashboard } from './pages/dashboard/dashboard';
 export const routes: Routes = [
   {
     path: '',
-    redirectTo: 'login',
+    title: 'DevPrado | Desenvolvimento Web por Cristiano Prado',
+    loadComponent: () => import('./pages/home/home').then((module) => module.Home),
     pathMatch: 'full'
   },
   {
     path: 'login',
+    title: 'Entrar | DevPrado',
     component: Login
   },
   {
     path: 'register',
+    title: 'Criar conta | DevPrado',
     component: Register
   },
   {
@@ -29,6 +32,7 @@ export const routes: Routes = [
       },
       {
         path: 'dashboard',
+        title: 'Painel | DevPrado',
         component: Dashboard
       },
     ]
