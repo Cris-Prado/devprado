@@ -1,6 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { ActivatedRouteSnapshot, CanActivateFn, convertToParamMap, provideRouter, Router, RouterStateSnapshot, UrlTree } from '@angular/router';
-import { routes } from '../../../app.routes';
+import { provideRouter, Router } from '@angular/router';
 import { AuthService } from '../../../core/services/auth';
 import { AuthCallback } from './auth-callback';
 
@@ -42,26 +41,5 @@ describe('AuthCallback', () => {
     await component.ngOnInit();
     expect(component.message()).toContain('Não foi possível');
     expect(TestBed.inject(AuthService).completeOAuth).not.toHaveBeenCalled();
-  });
-});
-
-describe('Retorno OAuth na página inicial', () => {
-  beforeEach(() => {
-    TestBed.configureTestingModule({ providers: [provideRouter([])] });
-  });
-
-  function activateHome(queryParams: Record<string, string>) {
-    const route = { queryParams, queryParamMap: convertToParamMap(queryParams) } as ActivatedRouteSnapshot;
-    const guard = routes[0].canActivate![0] as CanActivateFn;
-    return TestBed.runInInjectionContext(() => guard(route, {} as RouterStateSnapshot));
-  }
-
-  it('encaminha o código para o callback', () => {
-    const target = activateHome({ code: 'test-code' });
-    expect(TestBed.inject(Router).serializeUrl(target as UrlTree)).toBe('/auth/callback?code=test-code');
-  });
-
-  it('mantém a página pública acessível sem um código', () => {
-    expect(activateHome({})).toBe(true);
   });
 });

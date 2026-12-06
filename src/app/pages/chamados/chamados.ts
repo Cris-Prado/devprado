@@ -8,5 +8,5 @@ import { Component } from '@angular/core';
 })
 export class Chamados {
   readonly priorities = ['alta', 'media', 'baixa'];
-
+  
 }

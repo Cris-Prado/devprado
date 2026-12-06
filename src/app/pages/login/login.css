@@ -23,12 +23,6 @@ button:disabled {
   color: #475467;
 }
 .google-button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  min-height: 44px;
-  font-weight: 600;
   background: #fff;
   color: #1f2937;
   border: 1px solid #d0d5dd;
@@ -39,9 +33,4 @@ button:disabled {
 .google-button:focus-visible {
   outline: 3px solid var(--primary-color);
   outline-offset: 3px;
-}
-
-.google-mark {
-  color: #1a57bd;
-  font: 700 20px/1 Arial, sans-serif;
 }

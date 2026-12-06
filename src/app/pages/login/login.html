@@ -37,7 +37,6 @@
     <button type="submit" [disabled]="busy()">{{ busy() ? 'Aguarde...' : 'Entrar' }}</button>
     <div class="auth-divider" aria-hidden="true">ou</div>
     <button class="google-button" type="button" [disabled]="busy()" (click)="loginWithGoogle()">
-      <span class="google-mark" aria-hidden="true">G</span>
       Continuar com Google
     </button>
   </form>

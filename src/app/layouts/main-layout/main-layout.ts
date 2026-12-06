@@ -20,7 +20,7 @@ export class MainLayout {
       this.auth.user()?.user_metadata?.['full_name'] || this.auth.user()?.email || 'Minha conta',
   );
   readonly initials = computed(() => this.userName().slice(0, 2).toUpperCase());
-
+ 
   private readonly document = inject(DOCUMENT);
   private mobile = (this.document.defaultView?.innerWidth ?? 1024) <= 768;
   sidebarOpen = !this.mobile;
