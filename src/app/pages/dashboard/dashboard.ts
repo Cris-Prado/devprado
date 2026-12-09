@@ -17,9 +17,11 @@ export class Dashboard {
   constructor() { void this.load(); }
   async load(): Promise<void> {
     try {
+      const tasksKey = await this.storage.userKey('devprado-tarefas');
+      const boardKey = await this.storage.userKey('devprado-kanban');
       const [tasks, board] = await Promise.all([
-        this.storage.load<Array<{id:number}>>('devprado-tarefas:current-user', []),
-        this.storage.load<Board>('devprado-kanban:current-user', { columns: [{id:'pending',name:'Pendente'}], positions:{} }),
+        this.storage.load<Array<{id:number}>>(tasksKey, []),
+        this.storage.load<Board>(boardKey, { columns: [{id:'pending',name:'Pendente'}], positions:{} }),
       ]);
       if (!Array.isArray(tasks) || !board || !Array.isArray(board.columns) || !board.columns.length ||
         !board.positions || typeof board.positions !== 'object') throw new Error('Dados inválidos.');
