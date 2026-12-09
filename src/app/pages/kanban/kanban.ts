@@ -13,8 +13,8 @@ const defaults = (): Board => ({ columns: [
 @Component({ selector: 'app-kanban', imports: [FormsModule, RouterLink], templateUrl: './kanban.html', styleUrl: './kanban.css' })
 export class Kanban {
   private readonly storage = inject(WorkspaceStorageService);
-  private readonly tasksKey = 'devprado-tarefas:current-user';
-  private readonly boardKey = 'devprado-kanban:current-user';
+  private tasksKey = '';
+  private boardKey = '';
   readonly tasks = signal<Task[]>([]); readonly board = signal<Board>(defaults());
   readonly error = signal(''); readonly notice = signal(''); readonly dragging = signal<number | null>(null);
   readonly hovered = signal<string | null>(null); readonly ready = signal(false);
@@ -26,6 +26,8 @@ export class Kanban {
   async load(): Promise<void> {
     this.ready.set(false);
     try {
+      this.tasksKey = await this.storage.userKey('devprado-tarefas');
+      this.boardKey = await this.storage.userKey('devprado-kanban');
       const [tasks, board] = await Promise.all([
         this.storage.load<Task[]>(this.tasksKey, []), this.storage.load<Board>(this.boardKey, defaults()),
       ]);
