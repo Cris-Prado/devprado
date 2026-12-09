@@ -9,7 +9,7 @@ interface Tarefa { id: number; titulo: string; descricao: string; dataInicio: st
 @Component({ selector: 'app-tarefas', imports: [FormsModule, DatePipe], templateUrl: './tarefas.html', styleUrl: './tarefas.css' })
 export class Tarefas {
   private readonly storage = inject(WorkspaceStorageService);
-  private readonly storageKey = 'devprado-tarefas:' + 'current-user';
+  private storageKey = '';
   readonly tarefas = signal<Tarefa[]>([]);
   readonly aviso = signal('');
   readonly storageError = signal('');
@@ -32,6 +32,7 @@ export class Tarefas {
   async load(): Promise<void> {
     this.carregando.set(true);
     try {
+      this.storageKey = await this.storage.userKey('devprado-tarefas');
       const items = await this.storage.load<Tarefa[]>(this.storageKey, []);
       if (!Array.isArray(items) || !items.every(t => t && Number.isSafeInteger(t.id) && t.id > 0 &&
         typeof t.titulo === 'string' && typeof t.descricao === 'string' &&
