@@ -7,6 +7,8 @@ export class WorkspaceStorageService {
   private readonly auth = inject(AuthService);
   private readonly supabase = inject(SupabaseService).client;
 
+  async userKey(prefix: string): Promise<string> { return prefix + ':' + await this.userId(); }
+
   private async userId(): Promise<string> {
     await this.auth.ready;
     const id = this.auth.user()?.id;
