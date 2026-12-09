@@ -44,7 +44,7 @@
         @if (editandoId() !== null) {
           <button class="clear-filters" type="button" (click)="cancelarEdicao(form)">Cancelar edição</button>
         }
-        <p class="session-note">As tarefas ficam salvas neste navegador, mesmo ao recarregar a página.</p>
+        <p class="session-note">As tarefas são salvas na nuvem e sincronizadas entre seus dispositivos.</p>
         @if (storageError()) {
           <p class="storage-error" role="alert">{{ storageError() }}</p>
         }
@@ -77,7 +77,8 @@
     <section class="task-list" aria-labelledby="list-title">
       <h2 id="list-title">Minhas tarefas</h2>
       <p class="results-count" aria-live="polite">{{ tarefasFiltradas().length }} de {{ tarefas().length }} tarefa(s)</p>
-      <p class="session-note" role="status">{{ aviso() }}</p>
+      <p class="session-note" role="status">{{ carregando() ? 'Sincronizando tarefas...' : aviso() }}</p>
+      @if (carregando()) { <p class="session-note">Aguarde enquanto seus dados são carregados.</p> }
       @for (tarefa of tarefasFiltradas(); track tarefa.id) {
         <article class="task-card">
           <div class="task-heading">
