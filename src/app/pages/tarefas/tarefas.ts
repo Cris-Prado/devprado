@@ -1,128 +1,81 @@
 import { Component, computed, inject, signal } from '@angular/core';
-import { AuthService } from '../../core/services/auth';
-import { DOCUMENT, DatePipe } from '@angular/common';
+import { DatePipe } from '@angular/common';
 import { FormsModule, NgForm } from '@angular/forms';
+import { WorkspaceStorageService } from '../../core/services/workspace-storage';
 
 type Prioridade = 'Baixa' | 'Média' | 'Alta';
-interface Tarefa {
-  id: number;
-  titulo: string;
-  descricao: string;
-  dataInicio: string;
-  prioridade: Prioridade;
-}
+interface Tarefa { id: number; titulo: string; descricao: string; dataInicio: string; prioridade: Prioridade; }
 
-@Component({
-  selector: 'app-tarefas',
-  imports: [FormsModule, DatePipe],
-  templateUrl: './tarefas.html',
-  styleUrl: './tarefas.css',
-})
+@Component({ selector: 'app-tarefas', imports: [FormsModule, DatePipe], templateUrl: './tarefas.html', styleUrl: './tarefas.css' })
 export class Tarefas {
+  private readonly storage = inject(WorkspaceStorageService);
+  private readonly storageKey = 'devprado-tarefas:' + 'current-user';
   readonly tarefas = signal<Tarefa[]>([]);
-  titulo = '';
-  descricao = '';
-  dataInicio = '';
-  prioridade: Prioridade = 'Média';
-  readonly filtroTitulo = signal('');
-  readonly filtroData = signal('');
-  readonly filtroPrioridade = signal('');
+  readonly aviso = signal('');
+  readonly storageError = signal('');
+  readonly carregando = signal(true);
+  readonly editandoId = signal<number | null>(null);
+  titulo = ''; descricao = ''; dataInicio = ''; prioridade: Prioridade = 'Média';
+  readonly filtroTitulo = signal(''); readonly filtroData = signal(''); readonly filtroPrioridade = signal('');
+  private proximoId = Date.now();
+
   readonly tarefasFiltradas = computed(() => {
     const normalize = (text: string) => text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase();
     const titulo = normalize(this.filtroTitulo().trim());
-    return this.tarefas().filter(tarefa =>
-      normalize(tarefa.titulo).includes(titulo) &&
-      (!this.filtroData() || tarefa.dataInicio === this.filtroData()) &&
-      (!this.filtroPrioridade() || tarefa.prioridade === this.filtroPrioridade()));
+    return this.tarefas().filter(t => normalize(t.titulo).includes(titulo) &&
+      (!this.filtroData() || t.dataInicio === this.filtroData()) &&
+      (!this.filtroPrioridade() || t.prioridade === this.filtroPrioridade()));
   });
-  readonly aviso = signal('');
-  readonly editandoId = signal<number | null>(null);
 
-  editar(tarefa: Tarefa, form: NgForm): void {
-    this.editandoId.set(tarefa.id);
-    this.titulo = tarefa.titulo;
-    this.descricao = tarefa.descricao;
-    this.dataInicio = tarefa.dataInicio;
-    this.prioridade = tarefa.prioridade;
-    form.resetForm({ titulo: this.titulo, descricao: this.descricao, dataInicio: this.dataInicio, prioridade: this.prioridade });
-    this.document.getElementById('titulo')?.focus();
+  constructor() { void this.load(); }
+
+  async load(): Promise<void> {
+    this.carregando.set(true);
+    try {
+      const items = await this.storage.load<Tarefa[]>(this.storageKey, []);
+      if (!Array.isArray(items) || !items.every(t => t && Number.isSafeInteger(t.id) && t.id > 0 &&
+        typeof t.titulo === 'string' && typeof t.descricao === 'string' &&
+        typeof t.dataInicio === 'string' && ['Baixa', 'Média', 'Alta'].includes(t.prioridade)) ||
+        new Set(items.map(t => t.id)).size !== items.length) throw new Error('Formato de tarefas inválido.');
+      this.tarefas.set(items);
+      this.proximoId = Math.max(Date.now(), ...items.map(t => t.id + 1));
+      this.storageError.set('');
+    } catch (e) { this.storageError.set(e instanceof Error ? e.message : 'Não foi possível carregar as tarefas do Supabase.'); }
+    finally { this.carregando.set(false); }
   }
 
+  editar(t: Tarefa, form: NgForm): void {
+    this.editandoId.set(t.id); this.titulo = t.titulo; this.descricao = t.descricao;
+    this.dataInicio = t.dataInicio; this.prioridade = t.prioridade;
+    form.resetForm({ titulo: this.titulo, descricao: this.descricao, dataInicio: this.dataInicio, prioridade: this.prioridade });
+  }
   cancelarEdicao(form?: NgForm): void {
-    this.editandoId.set(null);
-    this.titulo = ''; this.descricao = ''; this.dataInicio = ''; this.prioridade = 'Média';
+    this.editandoId.set(null); this.titulo = ''; this.descricao = ''; this.dataInicio = ''; this.prioridade = 'Média';
     form?.resetForm({ titulo: '', descricao: '', dataInicio: '', prioridade: 'Média' });
   }
-  private proximoId = Date.now();
+  limparFiltros(): void { this.filtroTitulo.set(''); this.filtroData.set(''); this.filtroPrioridade.set(''); }
 
-  limparFiltros(): void {
-    this.filtroTitulo.set(''); this.filtroData.set(''); this.filtroPrioridade.set('');
-  }
-
-  excluir(id: number, form?: NgForm): void {
-    const tarefa = this.tarefas().find(item => item.id === id);
-    if (!tarefa) return;
-    const restantes = this.tarefas().filter(item => item.id !== id);
+  async excluir(id: number, form?: NgForm): Promise<void> {
+    const item = this.tarefas().find(t => t.id === id); if (!item) return;
+    const next = this.tarefas().filter(t => t.id !== id);
     try {
-      const storage = this.document.defaultView?.localStorage;
-      if (!storage) throw new Error('Storage unavailable');
-      storage.setItem(this.storageKey, JSON.stringify(restantes));
-      this.tarefas.set(restantes);
+      await this.storage.save(this.storageKey, next); this.tarefas.set(next);
       if (this.editandoId() === id) this.cancelarEdicao(form);
-      this.storageError.set('');
-      this.aviso.set('Tarefa ' + tarefa.titulo + ' excluída.');
-    } catch {
-      this.storageError.set('Não foi possível excluir a tarefa. Tente novamente.');
-    }
-  }
-  private readonly document = inject(DOCUMENT);
-  private readonly storageKey = 'devprado-tarefas:' + (inject(AuthService).user()?.id ?? 'local');
-  readonly storageError = signal('');
-
-  constructor() {
-    try {
-      const raw = this.document.defaultView?.localStorage.getItem(this.storageKey);
-      if (!raw) return;
-      const items: unknown = JSON.parse(raw);
-      if (!Array.isArray(items) || !items.every((item) =>
-        item && Number.isSafeInteger(item.id) && item.id > 0 &&
-        typeof item.titulo === 'string' && typeof item.descricao === 'string' &&
-        typeof item.dataInicio === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(item.dataInicio) &&
-        !Number.isNaN(Date.parse(item.dataInicio)) &&
-        ['Baixa', 'Média', 'Alta'].includes(item.prioridade)
-      ) || new Set(items.map(item => item.id)).size !== items.length) {
-        throw new Error('Invalid saved tasks');
-      }
-      this.tarefas.set(items);
-      this.proximoId = Math.max(Date.now(), items.reduce((max, item) => Math.max(max, item.id), 0) + 1);
-    } catch {
-      this.storageError.set('Não foi possível carregar as tarefas salvas neste navegador.');
-    }
+      this.storageError.set(''); this.aviso.set('Tarefa ' + item.titulo + ' excluída.');
+    } catch (e) { this.storageError.set(e instanceof Error ? e.message : 'Não foi possível excluir a tarefa.'); }
   }
 
-  adicionar(form: NgForm): void {
-    if (form.invalid || !this.titulo.trim() || !this.descricao.trim()) return;
-
-    const editando = this.editandoId();
-    if (editando !== null && !this.tarefas().some(item => item.id === editando)) return;
-    const tarefa: Tarefa = {
-      id: editando ?? this.proximoId++, titulo: this.titulo.trim(), descricao: this.descricao.trim(),
-      dataInicio: this.dataInicio, prioridade: this.prioridade,
-    };
-    const novasTarefas = editando === null
-      ? [tarefa, ...this.tarefas()]
-      : this.tarefas().map(item => item.id === editando ? tarefa : item);
+  async adicionar(form: NgForm): Promise<void> {
+    if (form.invalid || !this.titulo.trim() || !this.descricao.trim() || this.carregando()) return;
+    const editing = this.editandoId();
+    if (editing !== null && !this.tarefas().some(t => t.id === editing)) return;
+    const task: Tarefa = { id: editing ?? this.proximoId++, titulo: this.titulo.trim(),
+      descricao: this.descricao.trim(), dataInicio: this.dataInicio, prioridade: this.prioridade };
+    const next = editing === null ? [task, ...this.tarefas()] : this.tarefas().map(t => t.id === editing ? task : t);
     try {
-      const storage = this.document.defaultView?.localStorage;
-      if (!storage) throw new Error('Storage unavailable');
-      storage.setItem(this.storageKey, JSON.stringify(novasTarefas));
-      this.storageError.set('');
-    } catch {
-      this.storageError.set('Não foi possível salvar. Verifique o espaço e as permissões do navegador e tente novamente.');
-      return;
-    }
-    this.tarefas.set(novasTarefas);
-    this.aviso.set(editando === null ? 'Tarefa adicionada.' : 'Tarefa atualizada.');
-    this.cancelarEdicao(form);
+      await this.storage.save(this.storageKey, next); this.tarefas.set(next); this.storageError.set('');
+      this.aviso.set(editing === null ? 'Tarefa adicionada e sincronizada.' : 'Tarefa atualizada e sincronizada.');
+      this.cancelarEdicao(form);
+    } catch (e) { this.storageError.set(e instanceof Error ? e.message : 'Não foi possível salvar no Supabase.'); }
   }
 }
