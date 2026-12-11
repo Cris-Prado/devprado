@@ -2,6 +2,7 @@ import { Component, EventEmitter, Input, Output, inject, signal } from '@angular
 import { RouterLink, RouterLinkActive } from '@angular/router';
 import { AuthService } from '../../core/services/auth';
 import { Router } from '@angular/router';
+import { WorkspaceSettingsService } from '../../core/services/workspace-settings';
 
 @Component({
   selector: 'app-sidebar',
@@ -12,6 +13,7 @@ import { Router } from '@angular/router';
 export class Sidebar {
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
+  readonly settings = inject(WorkspaceSettingsService);
   readonly logoutError = signal('');
   @Input() open = false;
 
