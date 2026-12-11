@@ -2,6 +2,7 @@ import { Routes } from '@angular/router';
 import { authChildGuard } from './core/guards/auth-guard';
 
 export const routes: Routes = [
+  { path: '', pathMatch: 'full', loadComponent: () => import('./pages/home/home').then((m) => m.Home) },
   { path: 'login', loadComponent: () => import('./pages/login/login').then((m) => m.Login) },
   {
     path: 'register',
@@ -24,7 +25,6 @@ export const routes: Routes = [
         loadComponent: () => import('./pages/tarefas/tarefas').then((m) => m.Tarefas),
       },
       { path: 'kanban', loadComponent: () => import('./pages/kanban/kanban').then((m) => m.Kanban) },
-      { path: '', pathMatch: 'full', redirectTo: 'dashboard' },
       {
         path: 'dashboard',
         loadComponent: () => import('./pages/dashboard/dashboard').then((m) => m.Dashboard),

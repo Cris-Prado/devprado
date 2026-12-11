@@ -9,11 +9,11 @@
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="DevPrado">
     <meta property="og:title" content="DevPrado | Portfólio e desenvolvimento web de Cristiano Prado">
-    <meta property="og:description" content="Portfólio de Cristiano Prado com projetos web, Angular e soluções para empresas.">
+    <meta property="og:description" content="DevPrado, portfólio de Cristiano Prado com projetos em Angular e workspace de tarefas, agenda e chamados.">
     <meta property="og:url" content="https://devprado.com/">
     <meta name="twitter:card" content="summary">
     <script type="application/ld+json">
-      {"@context":"https://schema.org","@type":"WebSite","name":"DevPrado","inLanguage":"pt-BR","url":"https://devprado.com/"}
+      {"@context":"https://schema.org","@type":"WebSite","name":"DevPrado","alternateName":"Dev Prado","inLanguage":"pt-BR","url":"https://devprado.com/"}
     </script>
     <base href="/">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -22,9 +22,21 @@
     <link
       href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family=JetBrains+Mono:ital,wght@0,100..800;1,100..800&family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&family=Space+Grotesk:wght@300..700&display=swap"
       rel="stylesheet">
-    <link rel="icon" type="image/svg+xml" href="logo.svg">
+    <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96.png">
   </head>
   <body>
-    <app-root></app-root>
+    <app-root>
+      <main class="public-home" aria-labelledby="brand-title">
+        <div class="public-home__content">
+          <img src="/logo.svg" width="88" height="88" alt="">
+          <h1 id="brand-title">DevPrado</h1>
+          <p>Portfólio e desenvolvimento web de Cristiano Prado.</p>
+          <p class="public-home__description">
+            Projetos em Angular e um workspace para organizar tarefas, agenda e chamados de suporte.
+          </p>
+          <a href="/dashboard">Entrar no DevPrado</a>
+        </div>
+      </main>
+    </app-root>
   </body>
 </html>
