@@ -43,9 +43,16 @@ export class WorkspaceSettingsService {
   readonly isAdmin = computed(() => ['owner', 'admin'].includes(this.organization()?.role ?? ''));
   readonly ready = signal(false);
   readonly error = signal('');
+  private loading: Promise<void> | null = null;
 
-  async load(): Promise<void> {
-    if (this.ready()) return;
+  load(): Promise<void> {
+    if (this.ready()) return Promise.resolve();
+    if (this.loading) return this.loading;
+    this.loading = this.loadInternal();
+    return this.loading;
+  }
+
+  private async loadInternal(): Promise<void> {
     try {
       await this.auth.ready;
       const { data, error } = await this.supabase.rpc('get_or_create_default_organization');
