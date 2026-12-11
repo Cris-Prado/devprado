@@ -20,5 +20,6 @@ export class Agenda{
  async add(){if(!this.titulo.trim())return;const item:AgendaItem={id:crypto.randomUUID(),data:this.selectedDate(),hora:this.hora,titulo:this.titulo.trim(),descricao:this.descricao.trim(),feito:false};const next=[item,...this.items()];try{await this.storage.save(this.key,next);this.items.set(next);this.titulo='';this.descricao='';this.notice.set('Atividade adicionada à agenda.');}catch(e){this.error.set(e instanceof Error?e.message:'Falha ao salvar atividade.');}}
  async toggle(item:AgendaItem){const next=this.items().map(x=>x.id===item.id?{...x,feito:!x.feito,concluidoEm:!x.feito?new Date().toISOString():undefined}:x);try{await this.storage.save(this.key,next);this.items.set(next);}catch(e){this.error.set(e instanceof Error?e.message:'Falha ao atualizar atividade.');}}
  async remove(item:AgendaItem){const next=this.items().filter(x=>x.id!==item.id);try{await this.storage.save(this.key,next);this.items.set(next);}catch(e){this.error.set(e instanceof Error?e.message:'Falha ao excluir atividade.');}}
+ today(){this.selectedDate.set(new Date().toISOString().slice(0,10));}
  changeDay(delta:number){const d=new Date(this.selectedDate()+'T12:00:00');d.setDate(d.getDate()+delta);this.selectedDate.set(d.toISOString().slice(0,10));}
 }
