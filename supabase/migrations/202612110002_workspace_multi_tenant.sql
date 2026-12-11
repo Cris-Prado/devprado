@@ -2,8 +2,17 @@
 alter table public.workspace_data
   add column if not exists organization_id uuid references public.organizations(id) on delete cascade;
 
-alter table public.workspace_data
-  add constraint workspace_data_organization_key_unique unique (organization_id, data_key);
+do $
+begin
+  if not exists (
+    select 1 from pg_constraint
+    where conname = 'workspace_data_organization_key_unique'
+      and conrelid = 'public.workspace_data'::regclass
+  ) then
+    alter table public.workspace_data
+      add constraint workspace_data_organization_key_unique unique (organization_id, data_key);
+  end if;
+end $;
 
 drop policy if exists "Users can read their workspace data" on public.workspace_data;
 drop policy if exists "Users can insert their workspace data" on public.workspace_data;
