@@ -1,40 +1,44 @@
 <header class="navbar">
   <div class="navbar-start">
-    <button
-      class="menu-button"
-      type="button"
-      [attr.aria-label]="menuOpen ? 'Recolher menu principal' : 'Abrir menu principal'"
-      [attr.title]="menuOpen ? 'Recolher menu principal' : 'Abrir menu principal'"
-      aria-controls="app-sidebar"
-      [attr.aria-expanded]="menuOpen"
-      (click)="toggleMenu.emit()"
-    >
-      <svg viewBox="0 0 24 24" aria-hidden="true">
-        <path d="M4 6h16M4 12h16M4 18h16" />
-      </svg>
+    <button class="menu-button" type="button" [attr.aria-label]="menuOpen ? 'Recolher menu principal' : 'Abrir menu principal'" aria-controls="app-sidebar" [attr.aria-expanded]="menuOpen" (click)="toggleMenu.emit()">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" /></svg>
     </button>
+    <div class="global-search">
+      <label class="search" for="global-search">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+        <input id="global-search" type="search" placeholder="Buscar chamados, empresas e menus..." autocomplete="off" [value]="query()" (input)="onSearch($event)">
+        <kbd>Ctrl K</kbd>
+      </label>
+      @if(query().trim().length >= 2){
+        <div class="search-results" role="listbox" aria-label="Resultados da busca">
+          @for(result of results();track result.kind+result.title+result.path){
+            <button type="button" class="result" (click)="openResult(result)">
+              <span class="result-kind">{{result.kind}}</span><span class="result-copy"><strong>{{result.title}}</strong><small>{{result.detail}}</small></span>
+            </button>
+          }
+          @if(!results().length){<p class="no-results">Nenhum resultado encontrado.</p>}
+        </div>
+      }
+    </div>
   </div>
 
-  <button class="theme-button" type="button"
-    [attr.aria-label]="darkMode() ? 'Ativar tema claro' : 'Ativar tema escuro'"
-    [attr.title]="darkMode() ? 'Ativar tema claro' : 'Ativar tema escuro'"
-    (click)="toggleTheme()">
-    <svg viewBox="0 0 24 24" aria-hidden="true">
-      @if (darkMode()) {
-        <circle cx="12" cy="12" r="4" />
-        <path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42" />
-      } @else {
-        <path d="M20.9 13A9 9 0 0 1 11 3.1 9 9 0 1 0 20.9 13Z" />
+  <div class="navbar-actions">
+    <button class="theme-button" type="button" [attr.aria-label]="darkMode() ? 'Ativar tema claro' : 'Ativar tema escuro'" [attr.title]="darkMode() ? 'Ativar tema claro' : 'Ativar tema escuro'" (click)="toggleTheme()">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        @if (darkMode()) { <circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/> }
+        @else { <path d="M20.9 13A9 9 0 0 1 11 3.1 9 9 0 1 0 20.9 13Z"/> }
+      </svg>
+    </button>
+    <div class="profile">
+      <button class="profile-trigger" type="button" (click)="toggleProfile()" [attr.aria-expanded]="profileOpen()">
+        <span class="profile-info"><strong>{{userName}}</strong><small>Minha conta</small></span><span class="avatar">{{initials}}</span>
+      </button>
+      @if(profileOpen()){
+        <div class="profile-menu">
+          <a routerLink="/perfil" (click)="profileOpen.set(false)">Editar perfil</a>
+          <a routerLink="/configuracoes" (click)="profileOpen.set(false)">Configurações</a>
+        </div>
       }
-    </svg>
-  </button>
-
-  <div class="profile">
-    <span class="profile-info">
-      <strong>{{ userName }}</strong>
-      <small>Minha conta</small>
-    </span>
-
-    <span class="avatar" aria-hidden="true">{{ initials }}</span>
+    </div>
   </div>
 </header>
