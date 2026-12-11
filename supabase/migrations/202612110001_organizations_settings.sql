@@ -6,6 +6,7 @@ create table if not exists public.organizations (
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
+create index if not exists organizations_created_by_idx on public.organizations(created_by);
 
 create table if not exists public.organization_members (
   organization_id uuid not null references public.organizations(id) on delete cascade,
@@ -26,8 +27,7 @@ create table if not exists public.organization_companies (
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
-create index if not exists organization_companies_org_name_idx
-  on public.organization_companies(organization_id, name);
+create index if not exists organization_companies_org_name_idx on public.organization_companies(organization_id, name);
 
 alter table public.organizations enable row level security;
 alter table public.organization_members enable row level security;
@@ -37,19 +37,20 @@ drop policy if exists "Members can view their organizations" on public.organizat
 create policy "Members can view their organizations" on public.organizations
 for select to authenticated using (
   exists (select 1 from public.organization_members m
-    where m.organization_id = id and m.user_id = (select auth.uid()))
+    where m.organization_id = organizations.id and m.user_id = (select auth.uid()))
 );
 drop policy if exists "Admins can update their organizations" on public.organizations;
 create policy "Admins can update their organizations" on public.organizations
 for update to authenticated using (
   exists (select 1 from public.organization_members m
-    where m.organization_id = id and m.user_id = (select auth.uid()) and m.role in ('owner','admin'))
+    where m.organization_id = organizations.id and m.user_id = (select auth.uid()) and m.role in ('owner','admin'))
 ) with check (
   exists (select 1 from public.organization_members m
-    where m.organization_id = id and m.user_id = (select auth.uid()) and m.role in ('owner','admin'))
+    where m.organization_id = organizations.id and m.user_id = (select auth.uid()) and m.role in ('owner','admin'))
 );
 
 drop policy if exists "Members can view organization membership" on public.organization_members;
+drop policy if exists "Users can view their own memberships" on public.organization_members;
 create policy "Users can view their own memberships" on public.organization_members
 for select to authenticated using (user_id = (select auth.uid()));
 
@@ -57,35 +58,35 @@ drop policy if exists "Members can view organization companies" on public.organi
 create policy "Members can view organization companies" on public.organization_companies
 for select to authenticated using (
   exists (select 1 from public.organization_members m
-    where m.organization_id = organization_id and m.user_id = (select auth.uid()))
+    where m.organization_id = organization_companies.organization_id and m.user_id = (select auth.uid()))
 );
 drop policy if exists "Admins can insert organization companies" on public.organization_companies;
 create policy "Admins can insert organization companies" on public.organization_companies
 for insert to authenticated with check (
   exists (select 1 from public.organization_members m
-    where m.organization_id = organization_id and m.user_id = (select auth.uid()) and m.role in ('owner','admin','manager'))
+    where m.organization_id = organization_companies.organization_id and m.user_id = (select auth.uid()) and m.role in ('owner','admin','manager'))
 );
 drop policy if exists "Admins can update organization companies" on public.organization_companies;
 create policy "Admins can update organization companies" on public.organization_companies
 for update to authenticated using (
   exists (select 1 from public.organization_members m
-    where m.organization_id = organization_id and m.user_id = (select auth.uid()) and m.role in ('owner','admin','manager'))
+    where m.organization_id = organization_companies.organization_id and m.user_id = (select auth.uid()) and m.role in ('owner','admin','manager'))
 ) with check (
   exists (select 1 from public.organization_members m
-    where m.organization_id = organization_id and m.user_id = (select auth.uid()) and m.role in ('owner','admin','manager'))
+    where m.organization_id = organization_companies.organization_id and m.user_id = (select auth.uid()) and m.role in ('owner','admin','manager'))
 );
 drop policy if exists "Admins can delete organization companies" on public.organization_companies;
 create policy "Admins can delete organization companies" on public.organization_companies
 for delete to authenticated using (
   exists (select 1 from public.organization_members m
-    where m.organization_id = organization_id and m.user_id = (select auth.uid()) and m.role in ('owner','admin'))
+    where m.organization_id = organization_companies.organization_id and m.user_id = (select auth.uid()) and m.role in ('owner','admin'))
 );
 
 create or replace function public.get_or_create_default_organization()
 returns table(id uuid, name text, role text)
 language plpgsql
 security definer
-set search_path = public
+set search_path = ''
 as $$
 declare
   v_user uuid := auth.uid();
@@ -103,8 +104,8 @@ begin
   limit 1;
 
   if v_org_id is null then
-    select coalesce(nullif(trim(raw_user_meta_data->>'organization_name'), ''), 'Meu Workspace')
-    into v_name from auth.users where id = v_user;
+    select coalesce(nullif(trim(u.raw_user_meta_data->>'organization_name'), ''), 'Meu Workspace')
+    into v_name from auth.users u where u.id = v_user;
 
     insert into public.organizations(name, created_by)
     values (left(v_name, 120), v_user)
@@ -118,7 +119,7 @@ begin
   return query select v_org_id, v_name, v_role;
 end;
 $$;
-revoke all on function public.get_or_create_default_organization() from public;
+revoke all on function public.get_or_create_default_organization() from public, anon;
 grant execute on function public.get_or_create_default_organization() to authenticated;
 
 grant select, update on public.organizations to authenticated;
