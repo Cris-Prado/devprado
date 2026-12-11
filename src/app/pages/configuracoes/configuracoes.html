@@ -1,0 +1,44 @@
+<section class="settings-page">
+  <header class="page-header"><div><span class="eyebrow">ADMINISTRAÇÃO DO WORKSPACE</span><h1>Configurações</h1><p>Personalize a organização, os módulos e a experiência de uso.</p></div></header>
+  @if(error()){<p class="feedback error" role="alert">{{error()}}</p>}@if(notice()){<p class="feedback success" role="status">{{notice()}}</p>}
+  @if(!settings.ready()){<div class="panel">Carregando configurações...</div>}@else{
+    <div class="settings-layout">
+      <nav class="tabs" aria-label="Seções de configurações">
+        <button type="button" [class.active]="tab()==='organization'" (click)="tab.set('organization')">Identidade</button>
+        <button type="button" [class.active]="tab()==='companies'" (click)="tab.set('companies')">Empresas / Clientes</button>
+        <button type="button" [class.active]="tab()==='modules'" (click)="tab.set('modules')">Módulos e nomes</button>
+        <button type="button" [class.active]="tab()==='appearance'" (click)="tab.set('appearance')">Aparência</button>
+      </nav>
+      <div class="content">
+        @if(tab()==='organization'){
+          <section class="panel"><div class="panel-heading"><div><h2>Identidade da organização</h2><p>O nome será exibido na navegação do workspace.</p></div><span class="tag">{{settings.organization()?.role}}</span></div>
+            <form (ngSubmit)="saveOrganization()"><label>Nome principal<input name="organizationName" [(ngModel)]="organizationName" required maxlength="120" placeholder="Nome da sua empresa"></label><div class="actions"><button type="submit" [disabled]="busy()||!settings.isAdmin()">Salvar identidade</button></div></form>
+            @if(!settings.isAdmin()){<p class="hint">Somente proprietários e administradores podem alterar a identidade.</p>}
+          </section>
+          <section class="panel"><h2>Organização atual</h2><div class="info-row"><span>Nome</span><strong>{{settings.organizationName()}}</strong></div><div class="info-row"><span>Seu perfil</span><strong>{{settings.organization()?.role}}</strong></div><div class="info-row"><span>ID da organização</span><code>{{settings.organization()?.id}}</code></div></section>
+        }
+        @if(tab()==='companies'){
+          <section class="panel"><div class="panel-heading"><div><h2>{{editingCompany()?'Editar empresa':'Cadastrar empresa / cliente'}}</h2><p>Cadastre empresas atendidas ou gerenciadas nesta organização.</p></div></div>
+            <form (ngSubmit)="saveCompany()" class="company-form">
+              <label>Nome da empresa<input name="companyName" [(ngModel)]="companyForm.name" required maxlength="160" placeholder="Razão social ou nome fantasia"></label>
+              <div class="two-columns"><label>CNPJ / Documento<input name="document" [(ngModel)]="companyForm.document" placeholder="Opcional"></label><label>Contato<input name="contact" [(ngModel)]="companyForm.contact" placeholder="Telefone ou responsável"></label></div>
+              <label>E-mail<input name="companyEmail" type="email" [(ngModel)]="companyForm.email" placeholder="contato@empresa.com"></label>
+              <div class="actions">@if(editingCompany()){<button class="secondary" type="button" (click)="cancelCompany()">Cancelar</button>}<button type="submit">{{editingCompany()?'Salvar empresa':'Adicionar empresa'}}</button></div>
+            </form>
+          </section>
+          <section class="panel"><div class="panel-heading"><div><h2>Empresas cadastradas</h2><p>{{settings.companies().length}} registro(s)</p></div></div>
+            @for(company of settings.companies();track company.id){<article class="company"><div><strong>{{company.name}}</strong><small>{{company.document||'Sem documento'}} · {{company.contact||'Sem contato'}}</small><small>{{company.email}}</small></div><div class="row-actions"><button type="button" class="secondary" (click)="editCompany(company)">Editar</button><button type="button" class="danger" (click)="removeCompany(company)">Remover</button></div></article>}@empty{<p class="empty">Nenhuma empresa cadastrada.</p>}
+          </section>
+        }
+        @if(tab()==='modules'){
+          <section class="panel"><h2>Parâmetros dos módulos</h2><p class="hint">Ajuste os rótulos e a visibilidade no menu lateral. Estas preferências são individuais para sua conta.</p>
+            @for(module of modules();track module.key){<article class="module-row"><div class="module-name"><strong>{{module.label}}</strong><small>{{module.key}}</small></div><label class="label-edit">Nome exibido<input [name]="'label-'+module.key" [ngModel]="module.label" (ngModelChange)="updateModule(module.key,{label:$event})" maxlength="40"></label><label class="toggle"><input type="checkbox" [checked]="module.visible" (change)="updateModule(module.key,{visible:$any($event.target).checked})"> Exibir no menu</label></article>}
+          </section>
+        }
+        @if(tab()==='appearance'){
+          <section class="panel"><h2>Aparência</h2><p class="hint">A preferência é salva na sua conta e sincronizada entre dispositivos.</p><h3>Tema</h3><div class="choice-grid"><button type="button" [class.selected]="settings.preferences().theme==='light'" (click)="updateAppearance('light',null)"><span class="theme-preview light-preview"></span>Claro</button><button type="button" [class.selected]="settings.preferences().theme==='dark'" (click)="updateAppearance('dark',null)"><span class="theme-preview dark-preview"></span>Escuro</button></div><h3>Cor de destaque</h3><div class="colors">@for(color of ['purple','blue','green','rose'];track color){<button type="button" [attr.aria-label]="'Cor '+color" [class.selected]="settings.preferences().accent===color" [class]="'swatch '+color" (click)="updateAppearance(null,$any(color))"></button>}</div></section>
+        }
+      </div>
+    </div>
+  }
+</section>
