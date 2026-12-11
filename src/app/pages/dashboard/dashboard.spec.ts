@@ -8,6 +8,7 @@ describe('Dashboard cloud data', () => {
   const storage = {
     userKey: vi.fn(async (key: string) => key + ':test-user'),
     organizationKey: vi.fn(async (key: string) => 'org:test-org:' + key),
+    organizationKey: vi.fn(async (key: string) => 'org:test-org:' + key),
     load: vi.fn(async <T>(key: string, fallback: T) => (values.has(key) ? values.get(key) : fallback) as T),
   };
   beforeEach(() => { values.clear(); vi.clearAllMocks(); TestBed.configureTestingModule({ imports: [Dashboard], providers: [{ provide: WorkspaceStorageService, useValue: storage }] }); });
