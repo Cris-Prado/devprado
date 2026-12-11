@@ -8,6 +8,7 @@ describe('Tarefas cloud persistence', () => {
   const values = new Map<string, unknown>();
   const storage = {
     userKey: vi.fn(async (key: string) => key + ':test-user'),
+    organizationKey: vi.fn(async (key: string) => 'org:test-org:' + key),
     load: vi.fn(async <T>(key: string, fallback: T) => (values.has(key) ? values.get(key) : fallback) as T),
     save: vi.fn(async (key: string, value: unknown) => { values.set(key, value); }),
   };
@@ -19,7 +20,7 @@ describe('Tarefas cloud persistence', () => {
   const form = () => ({ invalid: false, resetForm: vi.fn() }) as unknown as NgForm;
 
   it('loads tasks from cloud storage', async () => {
-    values.set('devprado-tarefas:test-user', [{ id: 1, titulo: 'Entrega', descricao: 'Revisar', dataInicio: '2026-11-18', prioridade: 'Alta' }]);
+    values.set('org:test-org:devprado-tarefas', [{ id: 1, titulo: 'Entrega', descricao: 'Revisar', dataInicio: '2026-11-18', prioridade: 'Alta' }]);
     const page = create(); await page.load();
     expect(page.tarefas()).toHaveLength(1);
   });
@@ -27,7 +28,7 @@ describe('Tarefas cloud persistence', () => {
     const page = create(); await page.load();
     page.titulo = 'Entrega'; page.descricao = 'Revisar'; page.dataInicio = '2026-11-18';
     await page.adicionar(form());
-    expect(storage.save).toHaveBeenCalledWith('devprado-tarefas:test-user', expect.arrayContaining([
+    expect(storage.save).toHaveBeenCalledWith('org:test-org:devprado-tarefas', expect.arrayContaining([
       expect.objectContaining({ titulo: 'Entrega' }),
     ]));
   });
