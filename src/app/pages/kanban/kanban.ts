@@ -26,8 +26,8 @@ export class Kanban {
   async load(): Promise<void> {
     this.ready.set(false);
     try {
-      this.tasksKey = await this.storage.userKey('devprado-tarefas');
-      this.boardKey = await this.storage.userKey('devprado-kanban');
+      this.tasksKey = await this.storage.organizationKey('devprado-tarefas');
+      this.boardKey = await this.storage.organizationKey('devprado-kanban');
       const [tasks, board] = await Promise.all([
         this.storage.load<Task[]>(this.tasksKey, []), this.storage.load<Board>(this.boardKey, defaults()),
       ]);
