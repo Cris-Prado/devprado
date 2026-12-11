@@ -2,6 +2,7 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { FormsModule, NgForm } from '@angular/forms';
 import { DatePipe } from '@angular/common';
 import { WorkspaceStorageService } from '../../core/services/workspace-storage';
+import { WorkspaceSettingsService } from '../../core/services/workspace-settings';
 
 type TicketStatus = 'Aberto' | 'Em contato' | 'Em atendimento' | 'Aguardando usuário' | 'Aguardando terceiro' | 'Resolvido' | 'Fechado' | 'Cancelado';
 type Priority = 'Crítica' | 'Alta' | 'Média' | 'Baixa';
@@ -15,6 +16,7 @@ const empty = () => ({ solicitante:'', empresa:'Rio Piranema', setor:'', canal:'
 @Component({ selector:'app-chamados', imports:[FormsModule, DatePipe], templateUrl:'./chamados.html', styleUrl:'./chamados.css' })
 export class Chamados {
   private readonly storage=inject(WorkspaceStorageService);
+  readonly settings=inject(WorkspaceSettingsService);
   private key=''; readonly tickets=signal<Ticket[]>([]); readonly loading=signal(true);
   readonly error=signal(''); readonly notice=signal(''); readonly editing=signal<string|null>(null);
   form=empty(); readonly search=signal(''); readonly statusFilter=signal('');
