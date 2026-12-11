@@ -1,10 +1,17 @@
 import { Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { AuthService } from '../../core/services/auth';
+import { ProfilePhotoService } from '../../core/services/profile-photo';
+import { ProfileAvatar } from '../../shared/components/profile-avatar/profile-avatar';
 
-@Component({ selector: 'app-perfil', imports: [FormsModule], templateUrl: './perfil.html', styleUrl: './perfil.css' })
+@Component({ selector: 'app-perfil', imports: [FormsModule, ProfileAvatar], templateUrl: './perfil.html', styleUrl: './perfil.css' })
 export class Perfil {
   private readonly auth = inject(AuthService);
+  readonly profilePhoto = inject(ProfilePhotoService);
+  readonly preview = signal('');
+  readonly photoBusy = signal(false);
+  readonly photoError = signal('');
+  readonly photoNotice = signal('');
   readonly busy = signal(false);
   readonly error = signal('');
   readonly notice = signal('');
@@ -13,6 +20,38 @@ export class Perfil {
   currentPassword = '';
   newPassword = '';
   confirmPassword = '';
+
+  async choosePhoto(input: HTMLInputElement): Promise<void> {
+    const file = input.files?.[0];
+    input.value = '';
+    if (!file || this.photoBusy()) return;
+    this.photoError.set('');
+    this.photoNotice.set('');
+    this.photoBusy.set(true);
+    try {
+      this.preview.set(await this.profilePhoto.prepare(file));
+    } catch (error) {
+      this.photoError.set(error instanceof Error ? error.message : 'Não foi possível abrir a imagem.');
+    } finally {
+      this.photoBusy.set(false);
+    }
+  }
+
+  async savePhoto(photo: string | null): Promise<void> {
+    if (this.photoBusy()) return;
+    this.photoError.set('');
+    this.photoNotice.set('');
+    this.photoBusy.set(true);
+    try {
+      await this.profilePhoto.save(photo);
+      this.preview.set('');
+      this.photoNotice.set(photo ? 'Foto atualizada.' : 'Foto personalizada removida.');
+    } catch {
+      this.photoError.set('Não foi possível salvar a foto do perfil. Tente novamente.');
+    } finally {
+      this.photoBusy.set(false);
+    }
+  }
 
   async save(): Promise<void> {
     this.error.set(''); this.notice.set('');

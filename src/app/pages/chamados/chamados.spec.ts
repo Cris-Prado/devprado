@@ -9,8 +9,8 @@ import { Chamados } from './chamados';
 
 it('saves a typed category and allows it to be edited', async () => {
   const storage = {
-    organizationKey: vi.fn(async () => 'tickets'),
-    load: vi.fn(async () => []),
+    organizationKey: vi.fn(async (key: string) => key.endsWith('-config') ? 'config' : 'tickets'),
+    load: vi.fn(async (_key: string, fallback: unknown) => fallback),
     save: vi.fn(async () => {}),
   };
   TestBed.configureTestingModule({
@@ -62,4 +62,29 @@ it('saves a typed category and allows it to be edited', async () => {
   submit();
   await fixture.whenStable();
   expect(storage.save).toHaveBeenLastCalledWith('tickets', [expect.objectContaining({ categoria: 'Radiocomunicação' })]);
+
+  const page = fixture.componentInstance;
+  page.newOption.categorias = 'Infraestrutura';
+  await page.addOption('categorias');
+  expect(storage.save).toHaveBeenLastCalledWith('config', expect.objectContaining({ categorias: ['Infraestrutura'] }));
+  page.newStatus = 'Finalizado';
+  page.newPhase = 'resolved';
+  await page.addStatus();
+  expect(page.catalog().status).toContainEqual({ label: 'Finalizado', phase: 'resolved' });
+
+  element.querySelector<HTMLButtonElement>('.ticket-actions button')!.click();
+  await fixture.whenStable();
+  fixture.detectChanges();
+  setField('status', 'Finalizado');
+  submit();
+  await fixture.whenStable();
+  expect(page.openCount()).toBe(0);
+  expect(page.filtered()).toEqual([]);
+  expect(page.tickets()[0]).toMatchObject({ status: 'Finalizado', phase: 'resolved', resolucao: expect.any(String) });
+
+  page.scope.set('all');
+  page.search.set('radiocomunicacao');
+  expect(page.filtered()).toHaveLength(1);
+  page.to.set('2000-01-01');
+  expect(page.filtered()).toEqual([]);
 });
