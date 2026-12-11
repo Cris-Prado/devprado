@@ -10,7 +10,7 @@ export class Dashboard{
  readonly total=computed(()=>Object.values(this.counts()).reduce((a,b)=>a+b,0));
  readonly cards=computed(()=>[{status:'pending',label:'Pendentes',count:this.counts().pending},{status:'progress',label:'Em andamento',count:this.counts().progress},{status:'late',label:'Atrasadas',count:this.counts().late},{status:'done',label:'Concluídas',count:this.counts().done}]);
  constructor(){void this.load();}
- async load(){try{const tasksKey=await this.storage.userKey('devprado-tarefas');const boardKey=await this.storage.userKey('devprado-kanban');const ticketKey=await this.storage.userKey('devprado-chamados');
+ async load(){try{const tasksKey=await this.storage.organizationKey('devprado-tarefas');const boardKey=await this.storage.organizationKey('devprado-kanban');const ticketKey=await this.storage.organizationKey('devprado-chamados');
  const [tasks,board,tickets]=await Promise.all([this.storage.load<Array<{id:number;dataTermino?:string;concluidaEm?:string}>>(tasksKey,[]),this.storage.load<Board>(boardKey,{columns:[{id:'pending',name:'Pendente'}],positions:{}}),this.storage.load<Array<{status:string}>>(ticketKey,[])]);
  if(!Array.isArray(tasks)||!board||!Array.isArray(board.columns)||!Array.isArray(tickets))throw new Error('Dados inválidos.');
  const c:Record<Status,number>={pending:0,progress:0,late:0,done:0,other:0};const today=new Date().toISOString().slice(0,10);
