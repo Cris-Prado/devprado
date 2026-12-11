@@ -1,7 +1,8 @@
-import { Component, inject, OnInit, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, OnInit, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../../core/services/auth';
 @Component({
+  changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-auth-callback',
   imports: [RouterLink],
   template: `<main>

@@ -1,10 +1,10 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { FormsModule, NgForm } from '@angular/forms';
 import { WorkspaceStorageService } from '../../core/services/workspace-storage';
 type Prioridade='Baixa'|'Média'|'Alta';
 interface Tarefa{id:number;titulo:string;descricao:string;dataInicio:string;dataTermino?:string;prioridade:Prioridade;criadaEm?:string;concluidaEm?:string;}
-@Component({selector:'app-tarefas',imports:[FormsModule,DatePipe],templateUrl:'./tarefas.html',styleUrl:'./tarefas.css'})
+@Component({ changeDetection: ChangeDetectionStrategy.Eager,selector:'app-tarefas',imports:[FormsModule,DatePipe],templateUrl:'./tarefas.html',styleUrl:'./tarefas.css'})
 export class Tarefas{
  private readonly storage=inject(WorkspaceStorageService);private storageKey='';
  readonly tarefas=signal<Tarefa[]>([]);readonly aviso=signal('');readonly storageError=signal('');readonly carregando=signal(true);readonly editandoId=signal<number|null>(null);

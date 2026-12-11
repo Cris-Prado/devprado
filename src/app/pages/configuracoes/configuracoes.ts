@@ -1,8 +1,8 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ClientCompany, ModulePreference, UserPreferences, WorkspaceSettingsService } from '../../core/services/workspace-settings';
 
-@Component({ selector: 'app-configuracoes', imports: [FormsModule], templateUrl: './configuracoes.html', styleUrl: './configuracoes.css' })
+@Component({ changeDetection: ChangeDetectionStrategy.Eager, selector: 'app-configuracoes', imports: [FormsModule], templateUrl: './configuracoes.html', styleUrl: './configuracoes.css' })
 export class Configuracoes {
   readonly settings = inject(WorkspaceSettingsService);
   readonly tab = signal<'organization'|'companies'|'modules'|'appearance'>('organization');

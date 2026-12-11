@@ -1,6 +1,6 @@
 import { DOCUMENT } from '@angular/common';
 import { AuthService } from '../../core/services/auth';
-import { Component, DestroyRef, HostListener, inject, computed, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, HostListener, inject, computed, signal } from '@angular/core';
 import { Router, RouterOutlet } from '@angular/router';
 import { Sidebar } from '../../components/sidebar/sidebar';
 import { Navbar } from '../../components/navbar/navbar';
@@ -9,6 +9,7 @@ import { WorkspaceStorageService } from '../../core/services/workspace-storage';
 import { ProfilePhotoService } from '../../core/services/profile-photo';
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-main-layout',
   imports: [RouterOutlet, Sidebar, Navbar],
   templateUrl: './main-layout.html',

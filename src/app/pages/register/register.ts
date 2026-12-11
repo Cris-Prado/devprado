@@ -1,5 +1,5 @@
 import { signupErrorMessage } from '../../core/services/signup-error';
-import { Component, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { AuthService } from '../../core/services/auth';
@@ -8,6 +8,7 @@ import { InputLabel } from '../../shared/components/input-label/input-label';
 import { Icon } from '../../shared/components/icon/icon';
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-register',
   imports: [LoginForms, InputLabel, Icon, ReactiveFormsModule],
   templateUrl: './register.html',
