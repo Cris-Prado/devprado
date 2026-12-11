@@ -17,6 +17,8 @@ export const routes: Routes = [
     loadComponent: () => import('./layouts/main-layout/main-layout').then((m) => m.MainLayout),
     canActivateChild: [authChildGuard],
     children: [
+      { path: 'perfil', loadComponent: () => import('./pages/perfil/perfil').then((m) => m.Perfil) },
+      { path: 'configuracoes', loadComponent: () => import('./pages/configuracoes/configuracoes').then((m) => m.Configuracoes) },
       {
         path: 'tarefas',
         loadComponent: () => import('./pages/tarefas/tarefas').then((m) => m.Tarefas),

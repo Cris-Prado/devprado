@@ -1,3 +1,4 @@
+@if (sessionActive()) {
 <div class="app" [class.sidebar-open]="sidebarOpen">
   <app-sidebar [open]="sidebarOpen" (closeMenu)="closeSidebar()" (navigate)="onNavigate()" />
 
@@ -14,3 +15,4 @@
     </main>
   </div>
 </div>
+}

@@ -28,6 +28,9 @@
     >
       <app-icon name="lock"></app-icon>
     </app-input-label>
+    @if (auth.logoutError()) {
+      <p role="alert">{{ auth.logoutError() }}</p>
+    }
     @if (error()) {
       <p role="alert">{{ error() }}</p>
     }

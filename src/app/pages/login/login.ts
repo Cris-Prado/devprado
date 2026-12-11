@@ -13,7 +13,7 @@ import { Icon } from '../../shared/components/icon/icon';
   styleUrl: './login.css',
 })
 export class Login {
-  private readonly auth = inject(AuthService);
+  readonly auth = inject(AuthService);
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
   private readonly fb = inject(FormBuilder);
@@ -26,6 +26,7 @@ export class Login {
   });
   async submit(): Promise<void> {
     if (this.busy()) return;
+    this.auth.logoutError.set('');
     this.error.set('');
     this.message.set('');
     if (this.form.invalid) {

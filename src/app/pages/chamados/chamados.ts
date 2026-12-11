@@ -2,6 +2,7 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { FormsModule, NgForm } from '@angular/forms';
 import { DatePipe } from '@angular/common';
 import { WorkspaceStorageService } from '../../core/services/workspace-storage';
+import { WorkspaceSettingsService } from '../../core/services/workspace-settings';
 
 type TicketStatus = 'Aberto' | 'Em contato' | 'Em atendimento' | 'Aguardando usuário' | 'Aguardando terceiro' | 'Resolvido' | 'Fechado' | 'Cancelado';
 type Priority = 'Crítica' | 'Alta' | 'Média' | 'Baixa';
@@ -11,10 +12,11 @@ interface Ticket {
   prioridade: Priority; responsavel: string; status: TicketStatus; primeiroContato: string;
   inicioAtendimento: string; resolucao: string; solucao: string; observacoes: string;
 }
-const empty = () => ({ solicitante:'', empresa:'Rio Piranema', setor:'', canal:'Presencial', tipo:'Incidente', categoria:'', titulo:'', descricao:'', prioridade:'Média' as Priority, responsavel:'', status:'Aberto' as TicketStatus, solucao:'', observacoes:'' });
+const empty = () => ({ solicitante:'', empresa:'', setor:'', canal:'Presencial', tipo:'Incidente', categoria:'', titulo:'', descricao:'', prioridade:'Média' as Priority, responsavel:'', status:'Aberto' as TicketStatus, solucao:'', observacoes:'' });
 @Component({ selector:'app-chamados', imports:[FormsModule, DatePipe], templateUrl:'./chamados.html', styleUrl:'./chamados.css' })
 export class Chamados {
   private readonly storage=inject(WorkspaceStorageService);
+  readonly settings=inject(WorkspaceSettingsService);
   private key=''; readonly tickets=signal<Ticket[]>([]); readonly loading=signal(true);
   readonly error=signal(''); readonly notice=signal(''); readonly editing=signal<string|null>(null);
   form=empty(); readonly search=signal(''); readonly statusFilter=signal('');
@@ -22,9 +24,10 @@ export class Chamados {
     (t.titulo+' '+t.solicitante+' '+t.id).toLocaleLowerCase().includes(this.search().toLocaleLowerCase())));
   readonly openCount=computed(()=>this.tickets().filter(t=>!['Resolvido','Fechado','Cancelado'].includes(t.status)).length);
   constructor(){void this.load();}
-  async load(){this.loading.set(true);try{this.key=await this.storage.userKey('devprado-chamados');const data=await this.storage.load<Ticket[]>(this.key,[]);
+  async load(){this.loading.set(true);try{await this.settings.load();this.key=await this.storage.organizationKey('devprado-chamados');const data=await this.storage.load<Ticket[]>(this.key,[]);
     if(!Array.isArray(data))throw new Error('Formato de chamados inválido.');this.tickets.set(data);this.error.set('');
   }catch(e){this.error.set(e instanceof Error?e.message:'Falha ao carregar chamados.');}finally{this.loading.set(false);}}
+  isKnownCompany(name:string):boolean{return name===this.settings.organizationName()||this.settings.companies().some(company=>company.name===name);}
   reset(form?:NgForm){this.form=empty();this.editing.set(null);form?.resetForm(this.form);}
   edit(t:Ticket,form:NgForm){this.editing.set(t.id);this.form={...t};form.resetForm(this.form);}
   async save(form:NgForm){if(form.invalid||this.loading())return;

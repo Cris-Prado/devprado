@@ -5,6 +5,7 @@ import { SupabaseService } from './supabase';
 describe('AuthService', () => {
   const session = { user: { id: 'test-user' } };
   let api: any;
+  let database: any;
   beforeEach(() => {
     api = {
       onAuthStateChange: vi
@@ -16,9 +17,8 @@ describe('AuthService', () => {
       verifyOtp: vi.fn(),
       signInWithOAuth: vi.fn().mockResolvedValue({ error: null }),
     };
-    TestBed.configureTestingModule({
-      providers: [{ provide: SupabaseService, useValue: { client: { auth: api } } }],
-    });
+    database = { client: { auth: api }, updateProfileForSession: vi.fn() };
+    TestBed.configureTestingModule({ providers: [{ provide: SupabaseService, useValue: database }] });
   });
   it('restores a session and clears it on logout', async () => {
     const auth = TestBed.inject(AuthService);
@@ -60,5 +60,49 @@ describe('AuthService', () => {
     await auth.ready;
     api.signInWithOAuth.mockResolvedValueOnce({ error: new Error('Provider unavailable') });
     await expect(auth.loginWithGoogle()).rejects.toThrow('Provider unavailable');
+  });
+  it('does not restore an older session over an auth event', async () => {
+    let resolve!: (value: any) => void;
+    api.getSession.mockReturnValue(new Promise(r => resolve = r));
+    const auth = TestBed.inject(AuthService);
+    const callback = api.onAuthStateChange.mock.calls[0][0];
+    const next = { user: { id: 'another-user' } };
+    callback('SIGNED_IN', next);
+    resolve({ data: { session }, error: null });
+    await auth.ready;
+    expect(auth.user()?.id).toBe('another-user');
+  });
+  it('does not restore a session after a sign-out event during initialization', async () => {
+    let resolve!: (value: any) => void;
+    api.getSession.mockReturnValue(new Promise(r => resolve = r));
+    const auth = TestBed.inject(AuthService);
+    api.onAuthStateChange.mock.calls[0][0]('SIGNED_OUT', null);
+    resolve({ data: { session }, error: null });
+    await auth.ready;
+    expect(auth.user()).toBeNull();
+  });
+  it('invalidates the session before sign-out completes', async () => {
+    let resolve!: (value: any) => void;
+    api.signOut.mockReturnValue(new Promise(r => resolve = r));
+    const auth = TestBed.inject(AuthService);
+    await auth.ready;
+    const generation = auth.generation;
+    const logout = auth.logout();
+    expect(auth.isCurrent(generation)).toBe(false);
+    expect(auth.user()).toBeNull();
+    resolve({ error: null });
+    await logout;
+  });
+  it('does not apply an old profile response to another account', async () => {
+    let resolve!: (value: any) => void;
+    database.updateProfileForSession.mockReturnValue(new Promise(r => resolve = r));
+    const auth = TestBed.inject(AuthService);
+    await auth.ready;
+    const pending = auth.updateProfile({ fullName: 'Old name' });
+    await vi.waitFor(() => expect(database.updateProfileForSession).toHaveBeenCalled());
+    api.onAuthStateChange.mock.calls[0][0]('SIGNED_IN', { user: { id: 'other' } });
+    resolve({ data: { user: { id: 'test-user' } }, error: null });
+    await expect(pending).rejects.toThrow('sessão foi alterada');
+    expect(auth.user()?.id).toBe('other');
   });
 });

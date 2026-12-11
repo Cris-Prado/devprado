@@ -63,6 +63,28 @@ npm test -- --watch=false
 
 O GitHub Actions executa os dois comandos em pull requests e alterações na main. Os testes usam mocks e não criam usuários reais.
 
+### Isolamento e homologação
+
+Antes de disponibilizar esta branch para homologação, aplique as migrações em ordem em um projeto de banco **de homologação**. A migração `202612110003_session_tenant_security.sql` é necessária antes da nova versão da aplicação: ela preserva os registros existentes, ajusta as chaves dos dados e instala a função de gravação. Faça backup e valide a migração e a restauração antes de qualquer implantação. Não execute os testes abaixo em bancos com dados reais.
+
+O teste SQL reproduz as funções mínimas de autenticação e exercita as políticas em PostgreSQL 16 descartável; não substitui a validação das configurações e políticas efetivamente instaladas no projeto de homologação. Exemplo local com Docker:
+
+```bash
+docker run -d --rm --name devprado-rls-test -e POSTGRES_HOST_AUTH_METHOD=trust -e POSTGRES_DB=devprado_security_test -v "$PWD:/project:ro" postgres:16
+```
+
+Após o PostgreSQL concluir a inicialização, execute:
+
+```bash
+docker exec devprado-rls-test pg_isready -U postgres -d devprado_security_test
+docker exec devprado-rls-test psql -U postgres -d devprado_security_test -f /project/supabase/tests/isolation.sql
+docker stop devprado-rls-test
+```
+
+Após migrar, valide com contas de organizações diferentes e com perfis de proprietário e visualizador: alternância de conta, busca, preferências, edição, logout e recarga. Dados locais antigos sem identificação confiável de conta não são importados automaticamente e permanecem no navegador.
+
+Ao trocar de sessão, o cliente cancela requisições e descarta respostas antigas; uma transação já recebida pelo servidor pode, porém, ter sido efetivada. Cada requisição continua vinculada ao token e às permissões da sessão que a iniciou.
+
 Antes de publicar, valide manualmente cadastro e confirmação por e-mail, senha incorreta, login correto, Google, recarregamento do dashboard e logout. Esses cenários dependem das configurações reais do Supabase.
 
 ## Hospedagem

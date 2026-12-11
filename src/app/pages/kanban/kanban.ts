@@ -26,8 +26,8 @@ export class Kanban {
   async load(): Promise<void> {
     this.ready.set(false);
     try {
-      this.tasksKey = await this.storage.userKey('devprado-tarefas');
-      this.boardKey = await this.storage.userKey('devprado-kanban');
+      this.tasksKey = await this.storage.organizationKey('devprado-tarefas');
+      this.boardKey = await this.storage.organizationKey('devprado-kanban');
       const [tasks, board] = await Promise.all([
         this.storage.load<Task[]>(this.tasksKey, []), this.storage.load<Board>(this.boardKey, defaults()),
       ]);
@@ -38,13 +38,13 @@ export class Kanban {
         !Object.values(board.positions).every(id => typeof id === 'string' && board.columns.some(c => c.id === id)))
         throw new Error('Os dados do quadro possuem formato inválido.');
       this.tasks.set(tasks); this.board.set(board); this.ready.set(true); this.error.set('');
-    } catch (e) { this.error.set(e instanceof Error ? e.message : 'Não foi possível carregar o Kanban do Supabase.'); }
+    } catch (e) { this.error.set(e instanceof Error ? e.message : 'Não foi possível carregar o Kanban do banco de dados.'); }
   }
   columnFor(id: number): string { return this.board().positions[String(id)] ?? this.board().columns[0].id; }
   private async save(board: Board): Promise<boolean> {
     if (!this.ready()) return false;
     try { await this.storage.save(this.boardKey, board); this.board.set(board); this.error.set(''); return true; }
-    catch (e) { this.error.set(e instanceof Error ? e.message : 'Não foi possível salvar o quadro no Supabase.'); return false; }
+    catch (e) { this.error.set(e instanceof Error ? e.message : 'Não foi possível salvar o quadro no banco de dados.'); return false; }
   }
   async addColumn(): Promise<void> {
     const name = this.newColumn.trim(); if (!name || name.length > 40) return;
