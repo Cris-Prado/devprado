@@ -35,7 +35,7 @@ export class Chamados {
     if(ticket.status==='Em atendimento'&&!ticket.inicioAtendimento)ticket.inicioAtendimento=now;
     if(['Resolvido','Fechado'].includes(ticket.status)&&!ticket.resolucao)ticket.resolucao=now;
     const next=old?this.tickets().map(x=>x.id===id?ticket:x):[ticket,...this.tickets()];
-    try{await this.storage.save(this.key,next);this.tickets.set(next);this.notice= this.notice;this.notice.set(old?'Chamado atualizado e sincronizado.':'Chamado aberto e salvo na nuvem.');this.error.set('');this.reset(form);}
+    try{await this.storage.save(this.key,next);this.tickets.set(next);this.notice.set(old?'Chamado atualizado e sincronizado.':'Chamado aberto e salvo na nuvem.');this.error.set('');this.reset(form);}
     catch(e){this.error.set(e instanceof Error?e.message:'Não foi possível salvar o chamado.');}}
   async remove(t:Ticket){const next=this.tickets().filter(x=>x.id!==t.id);try{await this.storage.save(this.key,next);this.tickets.set(next);this.notice.set('Chamado removido.');}catch(e){this.error.set(e instanceof Error?e.message:'Falha ao remover.');}}
 }
