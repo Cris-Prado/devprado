@@ -3,6 +3,8 @@ import { Component, EventEmitter, HostListener, Input, Output, computed, inject,
 import { Router, RouterLink } from '@angular/router';
 import { WorkspaceSettingsService } from '../../core/services/workspace-settings';
 import { WorkspaceStorageService } from '../../core/services/workspace-storage';
+import { ProfilePhotoService } from '../../core/services/profile-photo';
+import { ProfileAvatar } from '../../shared/components/profile-avatar/profile-avatar';
 
 interface SearchResult { title: string; detail: string; path: string; kind: string; }
 interface TicketSearch { id?: string; titulo?: string; solicitante?: string; empresa?: string; status?: string; }
@@ -10,7 +12,7 @@ interface RecordSearch { titulo?: string; descricao?: string; data?: string; hor
 
 @Component({
   selector: 'app-navbar',
-  imports: [RouterLink],
+  imports: [RouterLink, ProfileAvatar],
   templateUrl: './navbar.html',
   styleUrl: './navbar.css',
 })
@@ -19,6 +21,7 @@ export class Navbar {
   private readonly router = inject(Router);
   private readonly settings = inject(WorkspaceSettingsService);
   private readonly storage = inject(WorkspaceStorageService);
+  readonly profilePhoto = inject(ProfilePhotoService).photo;
   readonly query = signal('');
   readonly profileOpen = signal(false);
   readonly searchReady = signal(false);

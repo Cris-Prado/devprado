@@ -6,13 +6,14 @@ import { Sidebar } from '../../components/sidebar/sidebar';
 import { Navbar } from '../../components/navbar/navbar';
 import { WorkspaceSettingsService } from '../../core/services/workspace-settings';
 import { WorkspaceStorageService } from '../../core/services/workspace-storage';
+import { ProfilePhotoService } from '../../core/services/profile-photo';
 
 @Component({
   selector: 'app-main-layout',
   imports: [RouterOutlet, Sidebar, Navbar],
   templateUrl: './main-layout.html',
   styleUrl: './main-layout.css',
-  providers: [WorkspaceSettingsService, WorkspaceStorageService],
+  providers: [WorkspaceSettingsService, WorkspaceStorageService, ProfilePhotoService],
 })
 export class MainLayout {
   readonly auth = inject(AuthService);

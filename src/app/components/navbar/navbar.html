@@ -31,8 +31,9 @@
       </svg>
     </button>
     <div class="profile">
-      <button class="profile-trigger" type="button" (click)="toggleProfile()" [attr.aria-expanded]="profileOpen()">
-        <span class="profile-info"><strong>{{userName}}</strong><small>Minha conta</small></span><span class="avatar">{{initials}}</span>
+      <button class="profile-trigger" type="button" (click)="toggleProfile()" [attr.aria-expanded]="profileOpen()" [attr.aria-label]="'Minha conta, ' + userName">
+        <span class="profile-info"><strong>{{userName}}</strong><small>Minha conta</small></span>
+        <app-profile-avatar class="avatar" [photo]="profilePhoto()" [initials]="initials" />
       </button>
       @if(profileOpen()){
         <div class="profile-menu">

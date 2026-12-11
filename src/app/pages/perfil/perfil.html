@@ -2,8 +2,29 @@
   <header class="page-header"><span class="eyebrow">CONTA E SEGURANÇA</span><h1>Editar perfil</h1><p>Atualize seus dados pessoais e credenciais de acesso.</p></header>
   @if(error()){<p class="feedback error" role="alert">{{error()}}</p>}
   @if(notice()){<p class="feedback success" role="status">{{notice()}}</p>}
+  <section class="panel photo-panel" aria-labelledby="profile-photo-title">
+    <div class="section-title">
+      <app-profile-avatar class="avatar" [photo]="preview() || profilePhoto.photo()" [initials]="(fullName || email).slice(0,2).toUpperCase()" />
+      <h2 id="profile-photo-title">Foto do perfil</h2>
+    </div>
+    <label>Escolher foto
+      <input #photoFile type="file" accept="image/jpeg,image/png,image/webp" aria-describedby="profile-photo-formats"
+        [disabled]="photoBusy() || profilePhoto.loading()" (change)="choosePhoto(photoFile)">
+    </label>
+    <p class="hint" id="profile-photo-formats">JPG, PNG ou WebP de até 5 MB.</p>
+    @if (photoError() || profilePhoto.error()) { <p class="feedback error" role="alert">{{ photoError() || profilePhoto.error() }}</p> }
+    @if (photoNotice()) { <p class="feedback success" role="status">{{ photoNotice() }}</p> }
+    <div class="actions">
+      @if (preview()) {
+        <button class="secondary" type="button" [disabled]="photoBusy()" (click)="preview.set('')">Cancelar seleção</button>
+        <button type="button" [disabled]="photoBusy()" (click)="savePhoto(preview())">Salvar foto</button>
+      } @else if (profilePhoto.uploadedPhoto()) {
+        <button class="secondary" type="button" [disabled]="photoBusy()" (click)="savePhoto(null)">{{ profilePhoto.googlePhoto() ? 'Usar foto do Google' : 'Remover foto personalizada' }}</button>
+      }
+    </div>
+  </section>
   <form class="panel" (ngSubmit)="save()">
-    <div class="section-title"><div class="avatar">{{(fullName || email).slice(0,2).toUpperCase()}}</div><div><h2>Informações pessoais</h2><p>Seus dados de identificação na plataforma.</p></div></div>
+    <div class="section-title"><div><h2>Informações pessoais</h2><p>Seus dados de identificação na plataforma.</p></div></div>
     <label>Nome completo<input name="fullName" [(ngModel)]="fullName" required maxlength="120" autocomplete="name"></label>
     <label>E-mail<input name="email" type="email" [(ngModel)]="email" required autocomplete="email"></label>
     <p class="hint">Se o e-mail for alterado, poderá ser solicitada uma confirmação antes de efetivar a mudança.</p>
