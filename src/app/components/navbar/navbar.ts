@@ -5,7 +5,8 @@ import { WorkspaceSettingsService } from '../../core/services/workspace-settings
 import { WorkspaceStorageService } from '../../core/services/workspace-storage';
 
 interface SearchResult { title: string; detail: string; path: string; kind: string; }
-interface TicketSearch { id?: string; titulo?: string; solicitante?: string; empresa?: string; status?: string; }\ninterface RecordSearch { titulo?: string; descricao?: string; data?: string; hora?: string; }
+interface TicketSearch { id?: string; titulo?: string; solicitante?: string; empresa?: string; status?: string; }
+interface RecordSearch { titulo?: string; descricao?: string; data?: string; hora?: string; }
 
 @Component({
   selector: 'app-navbar',
@@ -21,7 +22,8 @@ export class Navbar {
   readonly query = signal('');
   readonly profileOpen = signal(false);
   readonly searchReady = signal(false);
-  readonly tickets = signal<TicketSearch[]>([]);\n  readonly records = signal<{ title: string; detail: string; path: string; kind: string; }[]>([]);
+  readonly tickets = signal<TicketSearch[]>([]);
+  readonly records = signal<{ title: string; detail: string; path: string; kind: string; }[]>([]);
   readonly results = computed<SearchResult[]>(() => {
     const q = this.query().trim().toLocaleLowerCase();
     if (q.length < 2) return [];
@@ -40,7 +42,10 @@ export class Navbar {
       if ((company.name+' '+company.document+' '+company.email).toLocaleLowerCase().includes(q))
         matches.push({ title: company.name, detail: company.document || company.email || 'Empresa / cliente', path: '/configuracoes', kind: 'Empresa' });
     }
-    for (const record of this.records()) {\n      if ((record.title+' '+record.detail).toLocaleLowerCase().includes(q)) matches.push({ title: record.title, detail: record.detail, path: record.path, kind: record.kind });\n    }\n    for (const ticket of this.tickets()) {
+    for (const record of this.records()) {
+      if ((record.title+' '+record.detail).toLocaleLowerCase().includes(q)) matches.push({ title: record.title, detail: record.detail, path: record.path, kind: record.kind });
+    }
+    for (const ticket of this.tickets()) {
       if ((ticket.id+' '+ticket.titulo+' '+ticket.solicitante+' '+ticket.empresa).toLocaleLowerCase().includes(q))
         matches.push({ title: ticket.titulo || ticket.id || 'Chamado', detail: (ticket.id || '')+' · '+(ticket.status || 'Chamado'), path: '/chamados', kind: 'Chamado' });
     }
@@ -62,7 +67,17 @@ export class Navbar {
     try {
       await this.settings.load();
       const key = await this.storage.userKey('devprado-chamados');
-      this.tickets.set(await this.storage.load<TicketSearch[]>(key, []));\n      const taskKey = await this.storage.userKey('devprado-tarefas');\n      const agendaKey = await this.storage.userKey('devprado-agenda');\n      const [tasks, agenda] = await Promise.all([\n        this.storage.load<RecordSearch[]>(taskKey, []),\n        this.storage.load<RecordSearch[]>(agendaKey, []),\n      ]);\n      this.records.set([\n        ...tasks.map(item => ({ title: item.titulo || 'Tarefa', detail: item.descricao || 'Tarefa cadastrada', path: '/tarefas', kind: 'Tarefa' })),\n        ...agenda.map(item => ({ title: item.titulo || 'Atividade', detail: [item.data, item.hora].filter(Boolean).join(' · '), path: '/agenda', kind: 'Agenda' })),\n      ]);
+      this.tickets.set(await this.storage.load<TicketSearch[]>(key, []));
+      const taskKey = await this.storage.userKey('devprado-tarefas');
+      const agendaKey = await this.storage.userKey('devprado-agenda');
+      const [tasks, agenda] = await Promise.all([
+        this.storage.load<RecordSearch[]>(taskKey, []),
+        this.storage.load<RecordSearch[]>(agendaKey, []),
+      ]);
+      this.records.set([
+        ...tasks.map(item => ({ title: item.titulo || 'Tarefa', detail: item.descricao || 'Tarefa cadastrada', path: '/tarefas', kind: 'Tarefa' })),
+        ...agenda.map(item => ({ title: item.titulo || 'Atividade', detail: [item.data, item.hora].filter(Boolean).join(' · '), path: '/agenda', kind: 'Agenda' })),
+      ]);
     } catch { this.tickets.set([]); }
   }
 
