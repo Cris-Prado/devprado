@@ -47,6 +47,7 @@ export class WorkspaceSettingsService {
   readonly ready = signal(false);
   readonly error = signal('');
   private loading: Promise<void> | null = null;
+  private preferenceWrites = Promise.resolve();
 
   constructor() {
     const unsubscribe = this.auth.onSessionChange(() => {
@@ -116,14 +117,18 @@ export class WorkspaceSettingsService {
       accent: value?.accent && value.accent in accents ? value.accent : 'purple', modules };
   }
 
-  async savePreferences(next: UserPreferences): Promise<void> {
-    const normalized = this.normalizePreferences(next);
-    const key = await this.storage.userKey('devprado-preferences');
-    this.assertSession();
-    await this.storage.save(key, normalized);
-    this.assertSession();
-    this.preferences.set(normalized);
-    this.applyAppearance();
+  savePreferences(update: (current: UserPreferences) => UserPreferences): Promise<void> {
+    const write = this.preferenceWrites.then(async () => {
+      const key = await this.storage.userKey('devprado-preferences');
+      this.assertSession();
+      const normalized = this.normalizePreferences(update(this.preferences()));
+      await this.storage.save(key, normalized);
+      this.assertSession();
+      this.preferences.set(normalized);
+      this.applyAppearance();
+    });
+    this.preferenceWrites = write.catch(() => {});
+    return write;
   }
 
   applyAppearance(): void {

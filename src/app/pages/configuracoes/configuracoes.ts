@@ -47,16 +47,17 @@ export class Configuracoes {
     catch(e) { this.error.set(e instanceof Error ? e.message : 'Não foi possível remover.'); }
   }
   async updateAppearance(theme: 'light'|'dark'|null, accent: 'purple'|'blue'|'green'|'rose'|null): Promise<void> {
-    const current = this.settings.preferences();
-    await this.persist({ ...current, theme: theme ?? current.theme, accent: accent ?? current.accent });
+    await this.persist(current => ({ ...current, theme: theme ?? current.theme, accent: accent ?? current.accent }));
   }
   async updateModule(key: string, patch: Partial<ModulePreference>): Promise<void> {
-    const current = this.settings.preferences();
-    await this.persist({ ...current, modules: { ...current.modules, [key]: { ...current.modules[key], ...patch } } });
+    await this.persist(current => ({
+      ...current,
+      modules: { ...current.modules, [key]: { ...current.modules[key], ...patch } },
+    }));
   }
-  private async persist(prefs: UserPreferences): Promise<void> {
+  private async persist(update: (current: UserPreferences) => UserPreferences): Promise<void> {
     this.error.set(''); this.notice.set('');
-    try { await this.settings.savePreferences(prefs); this.notice.set('Preferências salvas na sua conta.'); }
+    try { await this.settings.savePreferences(update); this.notice.set('Preferências salvas na sua conta.'); }
     catch(e) { this.error.set(e instanceof Error ? e.message : 'Não foi possível salvar as preferências.'); }
   }
 }

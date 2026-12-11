@@ -56,9 +56,12 @@ export class Navbar {
   readonly darkMode = computed(() => this.settings.preferences().theme === 'dark');
 
   async toggleTheme(): Promise<void> {
-    const current = this.settings.preferences();
-    const theme = current.theme === 'dark' ? 'light' : 'dark';
-    try { await this.settings.savePreferences({ ...current, theme }); }
+    try {
+      await this.settings.savePreferences(current => ({
+        ...current,
+        theme: current.theme === 'dark' ? 'light' : 'dark',
+      }));
+    }
     catch { this.searchError.set('Não foi possível salvar a aparência no banco de dados.'); }
   }
 

@@ -33,7 +33,7 @@ export class Chamados {
   async save(form:NgForm){if(form.invalid||this.loading())return;
     const now=new Date().toISOString();const id=this.editing()??'CH-'+new Date().getFullYear()+'-'+String(Date.now()).slice(-6);
     const old=this.tickets().find(t=>t.id===id);
-    const ticket:Ticket={...this.form,id,createdAt:old?.createdAt??now,primeiroContato:old?.primeiroContato??'',inicioAtendimento:old?.inicioAtendimento??'',resolucao:old?.resolucao??''};
+    const ticket:Ticket={...this.form,categoria:this.form.categoria.trim(),id,createdAt:old?.createdAt??now,primeiroContato:old?.primeiroContato??'',inicioAtendimento:old?.inicioAtendimento??'',resolucao:old?.resolucao??''};
     if(ticket.status==='Em contato'&&!ticket.primeiroContato)ticket.primeiroContato=now;
     if(ticket.status==='Em atendimento'&&!ticket.inicioAtendimento)ticket.inicioAtendimento=now;
     if(['Resolvido','Fechado'].includes(ticket.status)&&!ticket.resolucao)ticket.resolucao=now;
