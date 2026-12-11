@@ -103,9 +103,7 @@ begin
   limit 1;
 
   if v_org_id is null then
-    select coalesce(nullif(trim(raw_user_meta_data->>'organization_name'), ''),
-      nullif(trim(raw_user_meta_data->>'full_name'), ''),
-      split_part(email, '@', 1), 'Minha organização')
+    select coalesce(nullif(trim(raw_user_meta_data->>'organization_name'), ''), 'Meu Workspace')
     into v_name from auth.users where id = v_user;
 
     insert into public.organizations(name, created_by)
