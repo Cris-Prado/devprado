@@ -1,4 +1,4 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { WorkspaceStorageService } from '../../core/services/workspace-storage';
@@ -10,7 +10,7 @@ const defaults = (): Board => ({ columns: [
   { id: 'pending', name: 'Pendente' }, { id: 'progress', name: 'Em andamento' }, { id: 'done', name: 'Concluído' },
 ], positions: {} });
 
-@Component({ selector: 'app-kanban', imports: [FormsModule, RouterLink], templateUrl: './kanban.html', styleUrl: './kanban.css' })
+@Component({ changeDetection: ChangeDetectionStrategy.Eager, selector: 'app-kanban', imports: [FormsModule, RouterLink], templateUrl: './kanban.html', styleUrl: './kanban.css' })
 export class Kanban {
   private readonly storage = inject(WorkspaceStorageService);
   private tasksKey = '';

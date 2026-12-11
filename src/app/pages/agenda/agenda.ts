@@ -1,4 +1,4 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { WorkspaceStorageService } from '../../core/services/workspace-storage';
@@ -9,7 +9,7 @@ import { AgendaItem, AgendaTask, calendarEvents } from './calendar-events';
 type Ticket = Pick<SupportTicket, 'id' | 'titulo' | 'status' | 'createdAt' | 'resolucao' | 'encerradoEm' | 'agendadoPara'>;
 const monthFormatter = new Intl.DateTimeFormat('pt-BR', { month: 'long', year: 'numeric' });
 
-@Component({selector:'app-agenda',imports:[FormsModule,DatePipe],templateUrl:'./agenda.html',styleUrl:'./agenda.css'})
+@Component({ changeDetection: ChangeDetectionStrategy.Eager,selector:'app-agenda',imports:[FormsModule,DatePipe],templateUrl:'./agenda.html',styleUrl:'./agenda.css'})
 export class Agenda{
  private readonly storage=inject(WorkspaceStorageService);private key='';
  readonly items=signal<AgendaItem[]>([]);readonly tasks=signal<AgendaTask[]>([]);readonly tickets=signal<Ticket[]>([]);

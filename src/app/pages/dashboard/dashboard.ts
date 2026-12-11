@@ -1,11 +1,11 @@
 import { FormsModule } from '@angular/forms';
 import { isOpenTicket, ticketPhase } from '../../core/models/support-ticket';
 import { formatDuration, GroupField, groupTickets, ReportTicket, ticketTimings } from './ticket-report';
-import { Component, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { WorkspaceStorageService } from '../../core/services/workspace-storage';
 interface Column{id:string;name:string;}interface Board{columns:Column[];positions:Record<string,string>;}
 type Status='pending'|'progress'|'late'|'done'|'other';
-@Component({selector:'app-dashboard',imports:[FormsModule],templateUrl:'./dashboard.html',styleUrl:'./dashboard.css'})
+@Component({ changeDetection: ChangeDetectionStrategy.Eager,selector:'app-dashboard',imports:[FormsModule],templateUrl:'./dashboard.html',styleUrl:'./dashboard.css'})
 export class Dashboard{
  private readonly storage=inject(WorkspaceStorageService);
  readonly counts=signal<Record<Status,number>>({pending:0,progress:0,late:0,done:0,other:0});

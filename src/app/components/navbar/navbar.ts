@@ -1,5 +1,5 @@
 import { DOCUMENT } from '@angular/common';
-import { Component, EventEmitter, HostListener, Input, Output, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, EventEmitter, HostListener, Input, Output, computed, inject, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { WorkspaceSettingsService } from '../../core/services/workspace-settings';
 import { WorkspaceStorageService } from '../../core/services/workspace-storage';
@@ -11,6 +11,7 @@ interface TicketSearch { id?: string; titulo?: string; solicitante?: string; emp
 interface RecordSearch { titulo?: string; descricao?: string; data?: string; hora?: string; }
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-navbar',
   imports: [RouterLink, ProfileAvatar],
   templateUrl: './navbar.html',

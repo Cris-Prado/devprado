@@ -1,5 +1,5 @@
 import { DatePipe } from '@angular/common';
-import { Component, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { FormsModule, NgForm } from '@angular/forms';
 import { recordDay } from '../../core/models/local-date';
 import {
@@ -26,6 +26,7 @@ const emptyForm = (): TicketForm => ({
 });
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-chamados',
   imports: [FormsModule, DatePipe],
   templateUrl: './chamados.html',

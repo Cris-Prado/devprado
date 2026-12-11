@@ -1,10 +1,10 @@
-import { Component, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { AuthService } from '../../core/services/auth';
 import { ProfilePhotoService } from '../../core/services/profile-photo';
 import { ProfileAvatar } from '../../shared/components/profile-avatar/profile-avatar';
 
-@Component({ selector: 'app-perfil', imports: [FormsModule, ProfileAvatar], templateUrl: './perfil.html', styleUrl: './perfil.css' })
+@Component({ changeDetection: ChangeDetectionStrategy.Eager, selector: 'app-perfil', imports: [FormsModule, ProfileAvatar], templateUrl: './perfil.html', styleUrl: './perfil.css' })
 export class Perfil {
   private readonly auth = inject(AuthService);
   readonly profilePhoto = inject(ProfilePhotoService);
