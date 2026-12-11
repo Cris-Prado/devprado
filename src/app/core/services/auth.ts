@@ -92,7 +92,7 @@ export class AuthService {
     const current = this._user();
     if (!current) throw new Error('Sua sessão expirou. Entre novamente.');
     const attributes: { data?: Record<string, string>; email?: string; password?: string } = {};
-    if (input.fullName !== undefined) attributes.data = { ...current.user_metadata, full_name: input.fullName.trim() };
+    if (input.fullName !== undefined) attributes.data = { full_name: input.fullName.trim() };
     if (input.email && input.email.trim().toLowerCase() !== current.email?.toLowerCase()) {
       attributes.email = input.email.trim().toLowerCase();
     }
