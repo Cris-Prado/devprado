@@ -6,7 +6,7 @@
       <form #f="ngForm" (ngSubmit)="save(f)">
         <div class="grid">
           <label>Solicitante<input name="solicitante" [(ngModel)]="form.solicitante" required maxlength="120" placeholder="Nome do colaborador"></label>
-          <label>Empresa<select name="empresa" [(ngModel)]="form.empresa"><option>Rio Piranema</option><option>Coesa</option></select></label>
+          <label>Empresa<select name="empresa" [(ngModel)]="form.empresa"><option>Rio Piranema</option><option>Coesa</option>@for(company of settings.companies();track company.id){@if(company.name!=='Rio Piranema'&&company.name!=='Coesa'){<option [value]="company.name">{{company.name}}</option>}}</select></label>
           <label>Setor<input name="setor" [(ngModel)]="form.setor" required placeholder="Ex.: Manutenção"></label>
           <label>Canal da solicitação<select name="canal" [(ngModel)]="form.canal"><option>Presencial</option><option>Telefone/Ramal</option><option>WhatsApp</option><option>E-mail</option><option>Microsoft Teams</option><option>Sistema de chamados</option><option>Outro</option></select></label>
           <label>Tipo de chamado<select name="tipo" [(ngModel)]="form.tipo"><option>Incidente</option><option>Requisição de serviço</option><option>Dúvida/Orientação</option><option>Melhoria</option><option>Instalação/Configuração</option></select></label>
