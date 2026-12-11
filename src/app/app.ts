@@ -1,5 +1,7 @@
-import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
-import { RouterOutlet } from '@angular/router';
+import { DOCUMENT } from '@angular/common';
+import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
 
 
 @Component({
@@ -11,4 +13,20 @@ import { RouterOutlet } from '@angular/router';
 })
 export class App {
   protected readonly title = signal('devprado');
+
+  constructor() {
+    const router = inject(Router);
+    const document = inject(DOCUMENT);
+    const robots = document.createElement('meta');
+    robots.name = 'robots';
+    robots.content = 'noindex, follow';
+    router.events.pipe(takeUntilDestroyed()).subscribe(event => {
+      if (!(event instanceof NavigationEnd)) return;
+      if (router.parseUrl(event.urlAfterRedirects).root.hasChildren()) {
+        if (!robots.isConnected) document.head.append(robots);
+      } else {
+        robots.remove();
+      }
+    });
+  }
 }
