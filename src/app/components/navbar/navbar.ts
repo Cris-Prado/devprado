@@ -1,40 +1,105 @@
 import { DOCUMENT } from '@angular/common';
-import { Component, EventEmitter, Input, Output, inject, signal } from '@angular/core';
+import { Component, EventEmitter, HostListener, Input, Output, computed, inject, signal } from '@angular/core';
+import { Router, RouterLink } from '@angular/router';
+import { WorkspaceSettingsService } from '../../core/services/workspace-settings';
+import { WorkspaceStorageService } from '../../core/services/workspace-storage';
+
+interface SearchResult { title: string; detail: string; path: string; kind: string; }
+interface TicketSearch { id?: string; titulo?: string; solicitante?: string; empresa?: string; status?: string; }
 
 @Component({
   selector: 'app-navbar',
-  imports: [],
+  imports: [RouterLink],
   templateUrl: './navbar.html',
   styleUrl: './navbar.css',
 })
 export class Navbar {
   private readonly document = inject(DOCUMENT);
+  private readonly router = inject(Router);
+  private readonly settings = inject(WorkspaceSettingsService);
+  private readonly storage = inject(WorkspaceStorageService);
+  readonly query = signal('');
+  readonly profileOpen = signal(false);
+  readonly searchReady = signal(false);
+  readonly tickets = signal<TicketSearch[]>([]);
+  readonly results = computed<SearchResult[]>(() => {
+    const q = this.query().trim().toLocaleLowerCase();
+    if (q.length < 2) return [];
+    const matches: SearchResult[] = [];
+    const menu = [
+      { title: 'Dashboard', path: '/dashboard', detail: 'Visão geral' },
+      { title: 'Tarefas', path: '/tarefas', detail: 'Planejamento e prazos' },
+      { title: 'Kanban', path: '/kanban', detail: 'Quadro de atividades' },
+      { title: 'Agenda', path: '/agenda', detail: 'Compromissos e histórico' },
+      { title: this.settings.moduleLabel('chamados', 'Chamados'), path: '/chamados', detail: 'Central de atendimento' },
+      { title: 'Configurações', path: '/configuracoes', detail: 'Organização e preferências' },
+      { title: 'Editar perfil', path: '/perfil', detail: 'Conta e segurança' },
+    ];
+    for (const item of menu) if ((item.title+' '+item.detail).toLocaleLowerCase().includes(q)) matches.push({ ...item, kind: 'Menu' });
+    for (const company of this.settings.companies()) {
+      if ((company.name+' '+company.document+' '+company.email).toLocaleLowerCase().includes(q))
+        matches.push({ title: company.name, detail: company.document || company.email || 'Empresa / cliente', path: '/configuracoes', kind: 'Empresa' });
+    }
+    for (const ticket of this.tickets()) {
+      if ((ticket.id+' '+ticket.titulo+' '+ticket.solicitante+' '+ticket.empresa).toLocaleLowerCase().includes(q))
+        matches.push({ title: ticket.titulo || ticket.id || 'Chamado', detail: (ticket.id || '')+' · '+(ticket.status || 'Chamado'), path: '/chamados', kind: 'Chamado' });
+    }
+    return matches.slice(0, 9);
+  });
+
+  constructor() { this.applyTheme(); }
+
+  private applyTheme(): void {
+    const dark = this.document.documentElement.getAttribute('data-theme') === 'dark';
+    this.darkMode.set(dark);
+  }
   readonly darkMode = signal(false);
 
-  constructor() {
-    let dark = this.document.defaultView?.matchMedia?.('(prefers-color-scheme: dark)').matches ?? false;
+  async toggleTheme(): Promise<void> {
+    const current = this.settings.preferences();
+    const theme = current.theme === 'dark' ? 'light' : 'dark';
+    try { await this.settings.savePreferences({ ...current, theme }); }
+    catch { /* Keep the current appearance if persistence fails. */ }
+    this.darkMode.set(this.settings.preferences().theme === 'dark');
+  }
+
+  private async loadSearchIndex(): Promise<void> {
+    if (this.searchReady()) return;
+    this.searchReady.set(true);
     try {
-      const saved = this.document.defaultView?.localStorage.getItem('devprado-theme');
-      if (saved === 'dark' || saved === 'light') dark = saved === 'dark';
-    } catch { /* Storage may be unavailable. */ }
-    this.applyTheme(dark);
+      await this.settings.load();
+      const key = await this.storage.userKey('devprado-chamados');
+      this.tickets.set(await this.storage.load<TicketSearch[]>(key, []));
+    } catch { this.tickets.set([]); }
   }
 
-  toggleTheme(): void {
-    this.applyTheme(!this.darkMode());
-    try {
-      this.document.defaultView?.localStorage.setItem('devprado-theme', this.darkMode() ? 'dark' : 'light');
-    } catch { /* Switching still works without storage. */ }
+  async onSearch(event: Event): Promise<void> {
+    const value = (event.target as HTMLInputElement).value;
+    this.query.set(value);
+    if (value.trim().length >= 2) await this.loadSearchIndex();
+  }
+  openResult(result: SearchResult): void {
+    this.query.set('');
+    this.router.navigateByUrl(result.path);
+  }
+  clearSearch(): void { this.query.set(''); }
+  toggleProfile(): void { this.profileOpen.update(value => !value); }
+
+  @HostListener('document:keydown', ['$event'])
+  onShortcut(event: KeyboardEvent): void {
+    if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
+      event.preventDefault();
+      const input = this.document.querySelector<HTMLInputElement>('#global-search');
+      input?.focus();
+    }
+    if (event.key === 'Escape') {
+      this.query.set('');
+      this.profileOpen.set(false);
+    }
   }
 
-  private applyTheme(dark: boolean): void {
-    this.darkMode.set(dark);
-    this.document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
-  }
-
-  @Input() userName = 'Cristiano Prado';
+  @Input() userName = 'Minha conta';
   @Input() initials = 'CP';
   @Input() menuOpen = false;
-
   @Output() toggleMenu = new EventEmitter<void>();
 }
