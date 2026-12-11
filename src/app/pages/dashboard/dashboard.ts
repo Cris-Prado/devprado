@@ -1,45 +1,21 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { WorkspaceStorageService } from '../../core/services/workspace-storage';
-interface Column { id: string; name: string; }
-interface Board { columns: Column[]; positions: Record<string, string>; }
-type Status = 'pending' | 'progress' | 'late' | 'done' | 'other';
-@Component({ selector: 'app-dashboard', imports: [], templateUrl: './dashboard.html', styleUrl: './dashboard.css' })
-export class Dashboard {
-  private readonly storage = inject(WorkspaceStorageService);
-  readonly counts = signal<Record<Status, number>>({ pending: 0, progress: 0, late: 0, done: 0, other: 0 });
-  readonly error = signal(''); readonly total = computed(() => Object.values(this.counts()).reduce((a, b) => a + b, 0));
-  readonly cards = computed(() => [
-    { status: 'pending', label: 'Pendentes', count: this.counts().pending },
-    { status: 'progress', label: 'Em andamento / Em análise', count: this.counts().progress },
-    { status: 'late', label: 'Atrasadas', count: this.counts().late },
-    { status: 'done', label: 'Concluídas', count: this.counts().done },
-  ]);
-  constructor() { void this.load(); }
-  async load(): Promise<void> {
-    try {
-      const tasksKey = await this.storage.userKey('devprado-tarefas');
-      const boardKey = await this.storage.userKey('devprado-kanban');
-      const [tasks, board] = await Promise.all([
-        this.storage.load<Array<{id:number}>>(tasksKey, []),
-        this.storage.load<Board>(boardKey, { columns: [{id:'pending',name:'Pendente'}], positions:{} }),
-      ]);
-      if (!Array.isArray(tasks) || !board || !Array.isArray(board.columns) || !board.columns.length ||
-        !board.positions || typeof board.positions !== 'object') throw new Error('Dados inválidos.');
-      const counts: Record<Status, number> = { pending: 0, progress: 0, late: 0, done: 0, other: 0 };
-      for (const task of tasks) {
-        const column = board.columns.find(c => c.id === (board.positions[String(task.id)] ?? board.columns[0].id));
-        if (column) counts[this.statusFor(column)]++;
-      }
-      this.counts.set(counts); this.error.set('');
-    } catch (e) { this.error.set(e instanceof Error ? e.message : 'Não foi possível carregar o relatório do Supabase.'); }
-  }
-  private statusFor(column: Column): Status {
-    if (['pending','progress','done'].includes(column.id)) return column.id as Status;
-    const name = column.name.normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toLowerCase();
-    if (/^atrasad[oa]s?$/.test(name)) return 'late';
-    if (/^concluid[oa]s?$/.test(name)) return 'done';
-    if (/^pendentes?$/.test(name)) return 'pending';
-    if (['em andamento','em analise'].includes(name)) return 'progress';
-    return 'other';
-  }
+interface Column{id:string;name:string;}interface Board{columns:Column[];positions:Record<string,string>;}
+type Status='pending'|'progress'|'late'|'done'|'other';
+@Component({selector:'app-dashboard',imports:[],templateUrl:'./dashboard.html',styleUrl:'./dashboard.css'})
+export class Dashboard{
+ private readonly storage=inject(WorkspaceStorageService);
+ readonly counts=signal<Record<Status,number>>({pending:0,progress:0,late:0,done:0,other:0});
+ readonly ticketCounts=signal({total:0,open:0,closed:0});readonly error=signal('');
+ readonly total=computed(()=>Object.values(this.counts()).reduce((a,b)=>a+b,0));
+ readonly cards=computed(()=>[{status:'pending',label:'Pendentes',count:this.counts().pending},{status:'progress',label:'Em andamento',count:this.counts().progress},{status:'late',label:'Atrasadas',count:this.counts().late},{status:'done',label:'Concluídas',count:this.counts().done}]);
+ constructor(){void this.load();}
+ async load(){try{const tasksKey=await this.storage.userKey('devprado-tarefas');const boardKey=await this.storage.userKey('devprado-kanban');const ticketKey=await this.storage.userKey('devprado-chamados');
+ const [tasks,board,tickets]=await Promise.all([this.storage.load<Array<{id:number;dataTermino?:string;concluidaEm?:string}>>(tasksKey,[]),this.storage.load<Board>(boardKey,{columns:[{id:'pending',name:'Pendente'}],positions:{}}),this.storage.load<Array<{status:string}>>(ticketKey,[])]);
+ if(!Array.isArray(tasks)||!board||!Array.isArray(board.columns)||!Array.isArray(tickets))throw new Error('Dados inválidos.');
+ const c:Record<Status,number>={pending:0,progress:0,late:0,done:0,other:0};const today=new Date().toISOString().slice(0,10);
+ for(const t of tasks){const col=board.columns.find(x=>x.id===(board.positions[String(t.id)]??board.columns[0].id));if(t.dataTermino&&t.dataTermino<today&&!t.concluidaEm)c.late++;else if(col)c[this.statusFor(col)]++;}
+ this.counts.set(c);this.ticketCounts.set({total:tickets.length,open:tickets.filter(t=>!['Resolvido','Fechado','Cancelado'].includes(t.status)).length,closed:tickets.filter(t=>['Resolvido','Fechado'].includes(t.status)).length});this.error.set('');
+ }catch(e){this.error.set(e instanceof Error?e.message:'Não foi possível carregar o relatório do Supabase.');}}
+ private statusFor(c:Column):Status{if(['pending','progress','done'].includes(c.id))return c.id as Status;const n=c.name.normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toLowerCase();if(/^atrasad[oa]s?$/.test(n))return'late';if(/^concluid[oa]s?$/.test(n))return'done';if(/^pendentes?$/.test(n))return'pending';if(['em andamento','em analise'].includes(n))return'progress';return'other';}
 }
