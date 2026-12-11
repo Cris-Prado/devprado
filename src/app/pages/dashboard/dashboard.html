@@ -6,4 +6,47 @@
 @if(counts().other){<p class="note">Outros status: {{counts().other}}</p>}
 </section>
 <section class="report ticket-report"><div class="report-heading"><div><h2>Central de chamados</h2><p>Indicadores de atendimento registrados</p></div><div class="total"><strong>{{ticketCounts().total}}</strong><span>Chamados cadastrados</span></div></div><div class="ticket-metrics"><article><span>Em aberto</span><strong>{{ticketCounts().open}}</strong></article><article><span>Resolvidos / fechados</span><strong>{{ticketCounts().closed}}</strong></article></div></section>
+
+<section class="report">
+  <div class="report-heading">
+    <div><h2>SLA de atendimento</h2><p>Tempos corridos calculados a partir dos registros de cada chamado.</p></div>
+  </div>
+  <div class="ticket-metrics sla-metrics">
+    <article>
+      <span>Espera média do cliente</span><strong>{{ formatDuration(timings().firstResponse.value) }}</strong>
+      <small>Da abertura ao primeiro contato · {{ timings().firstResponse.count }} chamado(s)</small>
+    </article>
+    <article>
+      <span>Tempo médio de atendimento</span><strong>{{ formatDuration(timings().service.value) }}</strong>
+      <small>Do início do atendimento à resolução · {{ timings().service.count }} chamado(s)</small>
+    </article>
+    <article>
+      <span>Aguardando primeiro contato</span><strong>{{ timings().waiting }}</strong>
+      <small>Chamados em aberto sem contato ou atendimento registrado</small>
+    </article>
+  </div>
+</section>
+<section class="report">
+  <div class="report-heading">
+    <h2>Chamados por setor ou pessoa</h2>
+    <label class="group-filter">Agrupar por
+      <select [ngModel]="groupField()" (ngModelChange)="groupField.set($event)">
+        <option value="setor">Setor</option><option value="solicitante">Solicitante</option><option value="responsavel">Responsável técnico</option>
+      </select>
+    </label>
+  </div>
+  @if (ticketGroups().length) {
+    <div class="table-scroll">
+      <table>
+        <thead><tr><th scope="col">Grupo</th><th scope="col">Total</th><th scope="col">Em aberto</th><th scope="col">Resolvidos / fechados</th></tr></thead>
+        <tbody>
+          @for (group of ticketGroups(); track group.label) {
+            <tr><th scope="row">{{ group.label }}</th><td>{{ group.total }}</td><td>{{ group.open }}</td><td>{{ group.resolved }}</td></tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  } @else { <p>Nenhum chamado registrado.</p> }
+</section>
 }
+</section>

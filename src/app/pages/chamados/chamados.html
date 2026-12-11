@@ -2,32 +2,112 @@
   <header class="page-header"><div><span class="eyebrow">CENTRAL DE ATENDIMENTO</span><h1>Chamados</h1><p>Registre solicitações, acompanhe o atendimento e mantenha o histórico.</p></div><div class="summary"><strong>{{openCount()}}</strong><span>em aberto</span></div></header>
   <p class="notice" role="status">{{notice()}}</p>@if(error()){<p class="error" role="alert">{{error()}}</p>}
   <div class="layout">
-    <section class="panel"><h2>{{editing()?'Editar chamado':'Abrir chamado'}}</h2><p class="muted">Informe os dados do solicitante e descreva o problema ou serviço solicitado.</p>
+    <section class="panel">
+      <button type="button" class="secondary" aria-controls="ticket-settings" [attr.aria-expanded]="showSettings()" (click)="showSettings.update(open => !open)">Configurações de chamados</button>
+      <div id="ticket-settings">
+        @if (showSettings()) {
+          <div class="catalog-grid">
+            @for (field of catalogFields; track field.key) {
+              <section>
+                <h3>{{ field.label }}</h3>
+                <form (ngSubmit)="addOption(field.key)">
+                  <label>Novo item em {{ field.label.toLowerCase() }}
+                    <input name="entry" [(ngModel)]="newOption[field.key]" maxlength="100" required>
+                  </label>
+                  <button type="submit" [disabled]="!ready() || busy() || !newOption[field.key].trim()">Adicionar</button>
+                </form>
+                <ul class="catalog-items">
+                  @for (label of catalog()[field.key]; track label) {
+                    <li><span>{{ label }}</span><button class="secondary" type="button" [disabled]="!ready() || busy()" [attr.aria-label]="'Remover ' + label" (click)="removeOption(field.key, label)">Remover</button></li>
+                  } @empty { <li>Nenhum item configurado.</li> }
+                </ul>
+              </section>
+            }
+            <section>
+              <h3>Status</h3>
+              <form (ngSubmit)="addStatus()">
+                <label>Novo status<input name="statusLabel" [(ngModel)]="newStatus" maxlength="100" required></label>
+                <label>Etapa do atendimento
+                  <select name="phase" [(ngModel)]="newPhase">
+                    @for (phase of phases; track phase.value) { <option [value]="phase.value">{{ phase.label }}</option> }
+                  </select>
+                </label>
+                <button type="submit" [disabled]="!ready() || busy() || !newStatus.trim()">Adicionar status</button>
+              </form>
+              <ul class="catalog-items">
+                @for (option of catalog().status; track option.label) {
+                  <li>
+                    <span>{{ option.label }}<small>{{ phaseLabel(option.phase) }}</small></span>
+                    @if (option.label !== 'Aberto') {
+                      <button class="secondary" type="button" [disabled]="!ready() || busy()" [attr.aria-label]="'Remover ' + option.label" (click)="removeStatus(option.label)">Remover</button>
+                    }
+                  </li>
+                }
+              </ul>
+            </section>
+          </div>
+        }
+      </div>
+    </section>
+    <section class="panel"><h2 #formHeading tabindex="-1">{{editing()?'Editar chamado':'Abrir chamado'}}</h2><p class="muted">Informe os dados do solicitante e descreva o problema ou serviço solicitado.</p>
       <form #f="ngForm" (ngSubmit)="save(f)">
         <div class="grid">
           <label>Solicitante<input name="solicitante" [(ngModel)]="form.solicitante" required maxlength="120" placeholder="Nome do colaborador"></label>
           <label>Empresa / Cliente<select name="empresa" [(ngModel)]="form.empresa" required><option value="">Selecione uma empresa</option><option [value]="settings.organizationName()">{{settings.organizationName()}} (Organização)</option>@for(company of settings.companies();track company.id){<option [value]="company.name">{{company.name}}</option>}@if(form.empresa&&!isKnownCompany(form.empresa)){<option [value]="form.empresa">{{form.empresa}} (registro anterior)</option>}</select></label>
           <label>Setor<input name="setor" [(ngModel)]="form.setor" required placeholder="Ex.: Manutenção"></label>
           <label>Canal da solicitação<select name="canal" [(ngModel)]="form.canal"><option>Presencial</option><option>Telefone/Ramal</option><option>WhatsApp</option><option>E-mail</option><option>Microsoft Teams</option><option>Sistema de chamados</option><option>Outro</option></select></label>
-          <label>Tipo de chamado<select name="tipo" [(ngModel)]="form.tipo"><option>Incidente</option><option>Requisição de serviço</option><option>Dúvida/Orientação</option><option>Melhoria</option><option>Instalação/Configuração</option></select></label>
-          <label>Categoria<input name="categoria" [(ngModel)]="form.categoria" required pattern=".*\S.*" placeholder="Ex.: Troca de equipamento"></label>
+          <label>Tipo de chamado<input name="tipo" [(ngModel)]="form.tipo" list="ticket-types" placeholder="Digite ou selecione">
+            <datalist id="ticket-types">@for (type of catalog().tipos; track type) { <option [value]="type"></option> }</datalist></label>
+          <label>Categoria<input name="categoria" [(ngModel)]="form.categoria" list="ticket-categories" required pattern=".*\S.*" placeholder="Ex.: Troca de equipamento">
+            <datalist id="ticket-categories">@for (category of catalog().categorias; track category) { <option [value]="category"></option> }</datalist>
+          </label>
           <label>Prioridade<select name="prioridade" [(ngModel)]="form.prioridade"><option>Crítica</option><option>Alta</option><option>Média</option><option>Baixa</option></select></label>
-          <label>Responsável<input name="responsavel" [(ngModel)]="form.responsavel" placeholder="Técnico responsável"></label>
+          <label>Responsável<input name="responsavel" [(ngModel)]="form.responsavel" list="ticket-technicians" placeholder="Digite ou selecione">
+            <datalist id="ticket-technicians">@for (person of catalog().responsaveis; track person) { <option [value]="person"></option> }</datalist>
+          </label>
           <label class="wide">Título / Resumo<input name="titulo" [(ngModel)]="form.titulo" required maxlength="160" placeholder="Resuma a solicitação"></label>
           <label class="wide">Descrição do problema / solicitação<textarea name="descricao" [(ngModel)]="form.descricao" required rows="5" maxlength="5000" placeholder="Informe o que aconteceu, quando começou, equipamento, patrimônio, local e mensagens de erro..."></textarea></label>
-          <label>Status<select name="status" [(ngModel)]="form.status"><option>Aberto</option><option>Em contato</option><option>Em atendimento</option><option>Aguardando usuário</option><option>Aguardando terceiro</option><option>Resolvido</option><option>Fechado</option><option>Cancelado</option></select></label>
+          <label>Status
+            <select name="status" [(ngModel)]="form.status" required>
+              @for (option of catalog().status; track option.label) { <option [value]="option.label">{{ option.label }}</option> }
+              @if (form.status && !configuredStatus(form.status)) { <option [value]="form.status">{{ form.status }} (registro anterior)</option> }
+            </select>
+          </label>
+          <label>Atendimento agendado<input type="date" name="agendamento" [(ngModel)]="form.agendadoPara"></label>
           <label class="wide">Solução aplicada<textarea name="solucao" [(ngModel)]="form.solucao" rows="3" placeholder="Descreva os procedimentos realizados e os testes efetuados."></textarea></label>
           <label class="wide">Observações<textarea name="observacoes" [(ngModel)]="form.observacoes" rows="2" placeholder="Informações adicionais, dependências ou retorno combinado."></textarea></label>
         </div>
-        <div class="actions"><button type="submit" [disabled]="f.invalid||loading()">{{editing()?'Salvar alterações':'Registrar chamado'}}</button>@if(editing()){<button type="button" class="secondary" (click)="reset(f)">Cancelar</button>}</div>
+        <div class="actions"><button type="submit" [disabled]="f.invalid || !ready() || busy()">{{editing()?'Salvar alterações':'Registrar chamado'}}</button>@if(editing()){<button type="button" class="secondary" (click)="reset(f)">Cancelar</button>}</div>
         <small class="muted">A abertura é registrada automaticamente. Os dados ficam sincronizados no banco de dados com os membros da organização.</small>
       </form>
     </section>
-    <section class="list"><div class="list-head"><div><h2>Histórico de chamados</h2><p class="muted">{{tickets().length}} registro(s)</p></div></div>
-      <input class="search" type="search" placeholder="Buscar por título, solicitante ou ID..." [ngModel]="search()" (ngModelChange)="search.set($event)">
-      <select class="filter" [ngModel]="statusFilter()" (ngModelChange)="statusFilter.set($event)"><option value="">Todos os status</option><option>Aberto</option><option>Em contato</option><option>Em atendimento</option><option>Aguardando usuário</option><option>Aguardando terceiro</option><option>Resolvido</option><option>Fechado</option><option>Cancelado</option></select>
+    <section class="list panel">
+      <div class="list-head"><h2>Pesquisar chamados</h2><span class="status">{{ openCount() }} em aberto</span></div>
+      <div class="grid">
+        <label class="wide">Pesquisar
+          <input type="search" placeholder="Título, setor, pessoa, categoria ou ID" [ngModel]="search()" (ngModelChange)="search.set($event)">
+        </label>
+        <label>Exibir
+          <select [ngModel]="scope()" (ngModelChange)="scope.set($event)">
+            <option value="open">Chamados em aberto</option><option value="all">Todos os chamados</option>
+          </select>
+        </label>
+        <label>Status
+          <select [ngModel]="statusFilter()" (ngModelChange)="statusFilter.set($event); scope.set('all')">
+            <option value="">Todos os status</option>
+            @for (status of statusLabels(); track status) { <option [value]="status">{{ status }}</option> }
+          </select>
+        </label>
+        <label>Abertos a partir de<input type="date" [ngModel]="from()" (ngModelChange)="from.set($event)"></label>
+        <label>Abertos até<input type="date" [ngModel]="to()" (ngModelChange)="to.set($event)"></label>
+      </div>
+      <div class="actions">
+        <button class="secondary" type="button" (click)="clearFilters()">Limpar filtros</button>
+        <span class="muted" role="status">{{ filtered().length }} de {{ tickets().length }} chamados</span>
+      </div>
+      @if (invalidPeriod()) { <p class="error" role="alert">A data inicial deve ser anterior ou igual à data final.</p> }
       @if(loading()){<p class="muted">Carregando chamados...</p>}
-      @for(t of filtered();track t.id){<article class="ticket"><div class="ticket-top"><span class="ticket-id">{{t.id}}</span><span class="status">{{t.status}}</span></div><h3>{{t.titulo}}</h3><p>{{t.descricao}}</p><div class="meta">{{t.solicitante}} · {{t.empresa}} / {{t.setor}} · {{t.prioridade}}</div><div class="meta">{{t.categoria}} · {{t.canal}} · {{t.createdAt|date:'dd/MM/yyyy HH:mm'}}</div>@if(t.solucao){<p class="solution"><b>Solução:</b> {{t.solucao}}</p>}<div class="ticket-actions"><button type="button" class="secondary" (click)="edit(t,f)">Editar</button><button type="button" class="danger" (click)="remove(t)">Excluir</button></div></article>}@empty{<p class="empty">Nenhum chamado encontrado.</p>}
+      @for(t of filtered();track t.id){<article class="ticket"><div class="ticket-top"><span class="ticket-id">{{t.id}}</span><span class="status">{{t.status}}</span></div><h3>{{t.titulo}}</h3><p>{{t.descricao}}</p><div class="meta">{{t.solicitante}} · {{t.empresa}} / {{t.setor}} · {{t.prioridade}}</div><div class="meta">{{t.categoria}} · {{t.canal}} · {{t.createdAt|date:'dd/MM/yyyy HH:mm'}}</div>@if (t.agendadoPara) { <div class="meta">Agendado para {{ t.agendadoPara | date:"dd/MM/yyyy" }}</div> }@if(t.solucao){<p class="solution"><b>Solução:</b> {{t.solucao}}</p>}<div class="ticket-actions"><button type="button" class="secondary" [disabled]="busy()" (click)="edit(t,f,formHeading)">Editar</button><button type="button" class="danger" [disabled]="busy()" (click)="remove(t,f)">Excluir</button></div></article>}@empty{<p class="empty">Nenhum chamado encontrado.</p>}
     </section>
   </div>
 </section>
