@@ -87,6 +87,28 @@ export class AuthService {
     if (error) throw error;
     this.applySession(data.session);
   }
+  async updateProfile(input: { fullName?: string; email?: string; password?: string }): Promise<boolean> {
+    await this.ready;
+    const current = this._user();
+    if (!current) throw new Error('Sua sessão expirou. Entre novamente.');
+    const attributes: { data?: Record<string, string>; email?: string; password?: string } = {};
+    if (input.fullName !== undefined) attributes.data = { ...current.user_metadata, full_name: input.fullName.trim() };
+    if (input.email && input.email.trim().toLowerCase() !== current.email?.toLowerCase()) {
+      attributes.email = input.email.trim().toLowerCase();
+    }
+    if (input.password) attributes.password = input.password;
+    if (!Object.keys(attributes).length) return false;
+    const { data, error } = await this.supabase.auth.updateUser(attributes);
+    if (error) throw error;
+    if (data.user) this._user.set(data.user);
+    return !!attributes.email;
+  }
+  async verifyCurrentPassword(password: string): Promise<void> {
+    const current = this._user();
+    if (!current?.email) throw new Error('Não foi possível validar a conta atual.');
+    const { error } = await this.supabase.auth.signInWithPassword({ email: current.email, password });
+    if (error) throw new Error('A senha atual está incorreta.');
+  }
   async logout(): Promise<void> {
     const { error } = await this.supabase.auth.signOut();
     if (error) throw error;
