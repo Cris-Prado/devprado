@@ -66,10 +66,10 @@ export class Navbar {
     this.searchReady.set(true);
     try {
       await this.settings.load();
-      const key = await this.storage.userKey('devprado-chamados');
+      const key = await this.storage.organizationKey('devprado-chamados');
       this.tickets.set(await this.storage.load<TicketSearch[]>(key, []));
-      const taskKey = await this.storage.userKey('devprado-tarefas');
-      const agendaKey = await this.storage.userKey('devprado-agenda');
+      const taskKey = await this.storage.organizationKey('devprado-tarefas');
+      const agendaKey = await this.storage.organizationKey('devprado-agenda');
       const [tasks, agenda] = await Promise.all([
         this.storage.load<RecordSearch[]>(taskKey, []),
         this.storage.load<RecordSearch[]>(agendaKey, []),
