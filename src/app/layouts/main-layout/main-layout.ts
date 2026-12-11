@@ -4,6 +4,7 @@ import { Component, HostListener, inject, computed, signal } from '@angular/core
 import { Router, RouterOutlet } from '@angular/router';
 import { Sidebar } from '../../components/sidebar/sidebar';
 import { Navbar } from '../../components/navbar/navbar';
+import { WorkspaceSettingsService } from '../../core/services/workspace-settings';
 
 @Component({
   selector: 'app-main-layout',
@@ -13,6 +14,7 @@ import { Navbar } from '../../components/navbar/navbar';
 })
 export class MainLayout {
   readonly auth = inject(AuthService);
+  private readonly workspaceSettings = inject(WorkspaceSettingsService);
   private readonly router = inject(Router);
   readonly logoutError = signal('');
   readonly userName = computed(
@@ -20,6 +22,8 @@ export class MainLayout {
       this.auth.user()?.user_metadata?.['full_name'] || this.auth.user()?.email || 'Minha conta',
   );
   readonly initials = computed(() => this.userName().slice(0, 2).toUpperCase());
+
+  constructor() { void this.workspaceSettings.load(); }
  
   private readonly document = inject(DOCUMENT);
   private mobile = (this.document.defaultView?.innerWidth ?? 1024) <= 768;
