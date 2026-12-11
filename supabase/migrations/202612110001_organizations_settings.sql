@@ -50,11 +50,8 @@ for update to authenticated using (
 );
 
 drop policy if exists "Members can view organization membership" on public.organization_members;
-create policy "Members can view organization membership" on public.organization_members
-for select to authenticated using (
-  exists (select 1 from public.organization_members mine
-    where mine.organization_id = organization_id and mine.user_id = (select auth.uid()))
-);
+create policy "Users can view their own memberships" on public.organization_members
+for select to authenticated using (user_id = (select auth.uid()));
 
 drop policy if exists "Members can view organization companies" on public.organization_companies;
 create policy "Members can view organization companies" on public.organization_companies
