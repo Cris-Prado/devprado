@@ -9,7 +9,6 @@ describe('Tarefas cloud persistence', () => {
   const storage = {
     userKey: vi.fn(async (key: string) => key + ':test-user'),
     organizationKey: vi.fn(async (key: string) => 'org:test-org:' + key),
-    organizationKey: vi.fn(async (key: string) => 'org:test-org:' + key),
     load: vi.fn(async <T>(key: string, fallback: T) => (values.has(key) ? values.get(key) : fallback) as T),
     save: vi.fn(async (key: string, value: unknown) => { values.set(key, value); }),
   };
