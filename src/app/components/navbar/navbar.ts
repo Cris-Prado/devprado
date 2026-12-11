@@ -47,20 +47,13 @@ export class Navbar {
     return matches.slice(0, 9);
   });
 
-  constructor() { this.applyTheme(); }
-
-  private applyTheme(): void {
-    const dark = this.document.documentElement.getAttribute('data-theme') === 'dark';
-    this.darkMode.set(dark);
-  }
-  readonly darkMode = signal(false);
+  readonly darkMode = computed(() => this.settings.preferences().theme === 'dark');
 
   async toggleTheme(): Promise<void> {
     const current = this.settings.preferences();
     const theme = current.theme === 'dark' ? 'light' : 'dark';
     try { await this.settings.savePreferences({ ...current, theme }); }
     catch { /* Keep the current appearance if persistence fails. */ }
-    this.darkMode.set(this.settings.preferences().theme === 'dark');
   }
 
   private async loadSearchIndex(): Promise<void> {
