@@ -3,7 +3,7 @@ import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { WorkspaceStorageService } from '../../core/services/workspace-storage';
 
-interface Task { id: number; titulo: string; descricao: string; prioridade: string; }
+interface Task { id: number; titulo: string; descricao: string; prioridade: string; dataTermino?: string; concluidaEm?: string; }
 interface Column { id: string; name: string; }
 interface Board { columns: Column[]; positions: Record<string, string>; }
 const defaults = (): Board => ({ columns: [
@@ -55,8 +55,17 @@ export class Kanban {
   }
   async move(id: number, column: string): Promise<void> {
     if (!this.tasks().some(t => t.id === id) || !this.board().columns.some(c => c.id === column)) return;
-    if (await this.save({ ...this.board(), positions: { ...this.board().positions, [String(id)]: column } }))
+    if (await this.save({ ...this.board(), positions: { ...this.board().positions, [String(id)]: column } })) {
+      const task = this.tasks().find(t => t.id === id);
+      if (task) {
+        const isDone = this.board().columns.find(c => c.id === column)?.id === 'done' ||
+          /^concluid[oa]s?$/i.test(this.board().columns.find(c => c.id === column)?.name ?? '');
+        const updated = this.tasks().map(t => t.id === id ? { ...t, concluidaEm: isDone ? (t.concluidaEm ?? new Date().toISOString()) : undefined } : t);
+        try { await this.storage.save(this.tasksKey, updated); this.tasks.set(updated); }
+        catch (e) { this.error.set(e instanceof Error ? e.message : 'O status foi alterado, mas não foi possível atualizar a conclusão da tarefa.'); }
+      }
       this.notice.set('Tarefa movida para ' + this.board().columns.find(c => c.id === column)!.name + '.');
+    }
   }
   startDrag(event: DragEvent, id: number): void {
     this.dragging.set(id); if (event.dataTransfer) { event.dataTransfer.setData('text/plain', String(id)); event.dataTransfer.effectAllowed = 'move'; }
