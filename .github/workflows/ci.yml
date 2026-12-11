@@ -17,3 +17,23 @@ jobs:
       - run: npm ci
       - run: npm run build
       - run: npm test -- --watch=false
+  rls:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: local-test-only
+          POSTGRES_DB: devprado_security_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d devprado_security_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: psql -h localhost -U postgres -d devprado_security_test -f supabase/tests/isolation.sql
+        env:
+          PGPASSWORD: local-test-only

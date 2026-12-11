@@ -24,7 +24,7 @@ export class Sidebar {
     this.logoutError.set('');
     try {
       await this.auth.logout();
-      await this.router.navigateByUrl('/login');
+      if (!this.auth.isAuthenticated()) await this.router.navigateByUrl('/login');
     } catch {
       this.logoutError.set('Não foi possível sair. Tente novamente.');
     }

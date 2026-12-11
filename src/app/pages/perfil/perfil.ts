@@ -35,10 +35,10 @@ export class Perfil {
       });
       this.currentPassword = ''; this.newPassword = ''; this.confirmPassword = '';
       this.notice.set(emailChanged
-        ? 'Perfil atualizado. Enviamos uma confirmação de alteração de e-mail conforme as regras do Supabase.'
+        ? 'Perfil atualizado. Enviamos uma confirmação de alteração de e-mail conforme as regras da conta.'
         : 'Perfil atualizado com sucesso.');
     } catch (e) {
-      this.error.set(e instanceof Error ? e.message : 'Não foi possível atualizar o perfil.');
+      this.error.set(e instanceof Error ? e.message.replace(/supabase/gi, 'banco de dados') : 'Não foi possível atualizar o perfil.');
     } finally { this.busy.set(false); }
   }
 }

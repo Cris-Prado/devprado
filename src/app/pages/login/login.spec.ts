@@ -1,6 +1,7 @@
 import { provideRouter, Router } from '@angular/router';
 import { AuthService } from '../../core/services/auth';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { signal } from '@angular/core';
 
 import { Login } from './login';
 
@@ -20,6 +21,7 @@ describe('Login', () => {
             register: vi.fn(),
             loginWithGoogle: vi.fn(),
             isAuthenticated: () => false,
+            logoutError: signal(''),
           },
         },
       ],

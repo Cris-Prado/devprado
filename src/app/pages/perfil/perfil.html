@@ -6,7 +6,7 @@
     <div class="section-title"><div class="avatar">{{(fullName || email).slice(0,2).toUpperCase()}}</div><div><h2>Informações pessoais</h2><p>Seus dados de identificação na plataforma.</p></div></div>
     <label>Nome completo<input name="fullName" [(ngModel)]="fullName" required maxlength="120" autocomplete="name"></label>
     <label>E-mail<input name="email" type="email" [(ngModel)]="email" required autocomplete="email"></label>
-    <p class="hint">Se o e-mail for alterado, o Supabase poderá solicitar confirmação antes de efetivar a mudança.</p>
+    <p class="hint">Se o e-mail for alterado, poderá ser solicitada uma confirmação antes de efetivar a mudança.</p>
     <hr>
     <div class="section-title"><div><h2>Alterar senha</h2><p>Deixe os campos vazios se não quiser alterar sua senha.</p></div></div>
     <label>Senha atual<input name="currentPassword" type="password" [(ngModel)]="currentPassword" autocomplete="current-password"></label>

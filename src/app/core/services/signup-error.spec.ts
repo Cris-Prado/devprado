@@ -20,6 +20,10 @@ describe('signupErrorMessage', () => {
   it('handles connection failures', () => {
     expect(signupErrorMessage(new TypeError('Failed to fetch'))).toContain('conexão');
   });
+  it('does not expose the database provider name in errors', () => {
+    expect(signupErrorMessage(new AuthApiError('Supabase unavailable', 400, undefined)))
+      .toContain('banco de dados unavailable');
+  });
   it('does not expose unrelated internal exceptions', () => {
     expect(signupErrorMessage(new Error('internal detail'))).not.toContain('internal detail');
   });

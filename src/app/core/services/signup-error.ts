@@ -26,7 +26,7 @@ export function signupErrorMessage(error: unknown): string {
       return 'O serviço de cadastro está indisponível no momento. Tente novamente mais tarde.';
     // Supabase Auth errors are rendered as plain text by Angular interpolation.
     return error.message
-      ? `Não foi possível cadastrar: ${error.message}`
+      ? `Não foi possível cadastrar: ${error.message.replace(/supabase/gi, 'banco de dados')}`
       : 'Não foi possível cadastrar. Tente novamente.';
   }
   if (error instanceof TypeError)

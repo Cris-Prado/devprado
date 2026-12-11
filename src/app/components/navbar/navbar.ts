@@ -22,6 +22,7 @@ export class Navbar {
   readonly query = signal('');
   readonly profileOpen = signal(false);
   readonly searchReady = signal(false);
+  readonly searchError = signal('');
   readonly tickets = signal<TicketSearch[]>([]);
   readonly records = signal<{ title: string; detail: string; path: string; kind: string; }[]>([]);
   readonly results = computed<SearchResult[]>(() => {
@@ -58,12 +59,13 @@ export class Navbar {
     const current = this.settings.preferences();
     const theme = current.theme === 'dark' ? 'light' : 'dark';
     try { await this.settings.savePreferences({ ...current, theme }); }
-    catch { /* Keep the current appearance if persistence fails. */ }
+    catch { this.searchError.set('Não foi possível salvar a aparência no banco de dados.'); }
   }
 
   private async loadSearchIndex(): Promise<void> {
     if (this.searchReady()) return;
     this.searchReady.set(true);
+    this.searchError.set('');
     try {
       await this.settings.load();
       const key = await this.storage.organizationKey('devprado-chamados');
@@ -78,7 +80,12 @@ export class Navbar {
         ...tasks.map(item => ({ title: item.titulo || 'Tarefa', detail: item.descricao || 'Tarefa cadastrada', path: '/tarefas', kind: 'Tarefa' })),
         ...agenda.map(item => ({ title: item.titulo || 'Atividade', detail: [item.data, item.hora].filter(Boolean).join(' · '), path: '/agenda', kind: 'Agenda' })),
       ]);
-    } catch { this.tickets.set([]); }
+    } catch {
+      this.tickets.set([]);
+      this.records.set([]);
+      this.searchReady.set(false);
+      this.searchError.set('Não foi possível carregar a busca do banco de dados. Tente novamente.');
+    }
   }
 
   async onSearch(event: Event): Promise<void> {

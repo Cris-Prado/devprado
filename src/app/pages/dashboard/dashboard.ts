@@ -16,6 +16,6 @@ export class Dashboard{
  const c:Record<Status,number>={pending:0,progress:0,late:0,done:0,other:0};const today=new Date().toISOString().slice(0,10);
  for(const t of tasks){const col=board.columns.find(x=>x.id===(board.positions[String(t.id)]??board.columns[0].id));const status=col?this.statusFor(col):'pending';if(status==='done'||t.concluidaEm)c.done++;else if(t.dataTermino&&t.dataTermino<today)c.late++;else c[status]++;}
  this.counts.set(c);this.ticketCounts.set({total:tickets.length,open:tickets.filter(t=>!['Resolvido','Fechado','Cancelado'].includes(t.status)).length,closed:tickets.filter(t=>['Resolvido','Fechado'].includes(t.status)).length});this.error.set('');
- }catch(e){this.error.set(e instanceof Error?e.message:'Não foi possível carregar o relatório do Supabase.');}}
+ }catch(e){this.error.set(e instanceof Error?e.message:'Não foi possível carregar o relatório do banco de dados.');}}
  private statusFor(c:Column):Status{if(['pending','progress','done'].includes(c.id))return c.id as Status;const n=c.name.normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toLowerCase();if(/^atrasad[oa]s?$/.test(n))return'late';if(/^concluid[oa]s?$/.test(n))return'done';if(/^pendentes?$/.test(n))return'pending';if(['em andamento','em analise'].includes(n))return'progress';return'other';}
 }

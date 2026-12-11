@@ -20,7 +20,7 @@
           <label class="wide">Observações<textarea name="observacoes" [(ngModel)]="form.observacoes" rows="2" placeholder="Informações adicionais, dependências ou retorno combinado."></textarea></label>
         </div>
         <div class="actions"><button type="submit" [disabled]="f.invalid||loading()">{{editing()?'Salvar alterações':'Registrar chamado'}}</button>@if(editing()){<button type="button" class="secondary" (click)="reset(f)">Cancelar</button>}</div>
-        <small class="muted">A abertura é registrada automaticamente. Os dados ficam sincronizados no Supabase com os membros da organização.</small>
+        <small class="muted">A abertura é registrada automaticamente. Os dados ficam sincronizados no banco de dados com os membros da organização.</small>
       </form>
     </section>
     <section class="list"><div class="list-head"><div><h2>Histórico de chamados</h2><p class="muted">{{tickets().length}} registro(s)</p></div></div>

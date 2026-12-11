@@ -2,7 +2,7 @@
   <header class="page-header"><div><span class="eyebrow">ADMINISTRAÇÃO DO WORKSPACE</span><h1>Configurações</h1><p>Personalize a organização, os módulos e a experiência de uso.</p></div></header>
   @if(settings.error()){<p class="feedback error" role="alert">{{settings.error()}}</p>}
   @if(error()){<p class="feedback error" role="alert">{{error()}}</p>}@if(notice()){<p class="feedback success" role="status">{{notice()}}</p>}
-  @if(!settings.ready()){<div class="panel">Carregando configurações...</div>}@else{
+  @if(!settings.ready()){@if(settings.error()){<button type="button" (click)="initialize()">Tentar novamente</button>}@else{<div class="panel">Carregando configurações...</div>}}@else{
     <div class="settings-layout">
       <nav class="tabs" aria-label="Seções de configurações">
         <button type="button" [class.active]="tab()==='organization'" (click)="tab.set('organization')">Identidade</button>
