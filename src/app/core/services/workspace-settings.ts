@@ -111,11 +111,15 @@ export class WorkspaceSettingsService {
     const payload = { name: company.name?.trim() ?? '', document: company.document?.trim() ?? '',
       contact: company.contact?.trim() ?? '', email: company.email?.trim().toLowerCase() ?? '' };
     if (!payload.name) throw new Error('Informe o nome da empresa.');
-    const query = company.id
-      ? this.supabase.from('organization_companies').update(payload).eq('id', company.id).eq('organization_id', org.id)
-      : this.supabase.from('organization_companies').insert({ ...payload, organization_id: org.id });
-    const { error } = await query;
-    if (error) throw error;
+    if (company.id) {
+      const { error } = await this.supabase.from('organization_companies').update(payload)
+        .eq('id', company.id).eq('organization_id', org.id);
+      if (error) throw error;
+    } else {
+      const { error } = await this.supabase.from('organization_companies')
+        .insert({ ...payload, organization_id: org.id });
+      if (error) throw error;
+    }
     await this.loadCompanies();
   }
 
