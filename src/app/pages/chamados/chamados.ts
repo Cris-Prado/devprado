@@ -24,7 +24,7 @@ export class Chamados {
     (t.titulo+' '+t.solicitante+' '+t.id).toLocaleLowerCase().includes(this.search().toLocaleLowerCase())));
   readonly openCount=computed(()=>this.tickets().filter(t=>!['Resolvido','Fechado','Cancelado'].includes(t.status)).length);
   constructor(){void this.load();}
-  async load(){this.loading.set(true);try{this.key=await this.storage.userKey('devprado-chamados');const data=await this.storage.load<Ticket[]>(this.key,[]);
+  async load(){this.loading.set(true);try{this.key=await this.storage.organizationKey('devprado-chamados');const data=await this.storage.load<Ticket[]>(this.key,[]);
     if(!Array.isArray(data))throw new Error('Formato de chamados inválido.');this.tickets.set(data);this.error.set('');
   }catch(e){this.error.set(e instanceof Error?e.message:'Falha ao carregar chamados.');}finally{this.loading.set(false);}}
   reset(form?:NgForm){this.form=empty();this.editing.set(null);form?.resetForm(this.form);}
