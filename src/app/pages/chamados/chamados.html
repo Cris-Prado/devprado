@@ -1,37 +1,33 @@
-<section>
-  <header class="page-header">
-    <div><span class="eyebrow">Anote seus chamados do dia dia</span><h1
-        id="kanban-title">Chamados</h1>
-      <p>Organize seus chamados de forma prática e eficiente.</p></div>
-  </header>
-
-  <div class="content">
-    <form action="">
-      <div class="wrapper">
-        <label for="name">Nome da pessoa</label><br>
-        <input type="text" id="name" name="name" placeholder="Fulano de tal">
-      </div>
-      <div class="wrapper">
-        <label for="title">Título do chamado</label><br>
-        <input type="text" id="title" name="title" placeholder="Título do chamado">
-      </div>
-      <div class="wrapper">
-        <label for="start-date">Data de Inicio</label><br>
-        <input type="date" id="start-date" name="start-date" >
-      </div>
-      <div class="wrapper">
-        <label for="priority">Prioridade</label><br>
-        <select id="priority" name="priority">
-          <option value="alta">Alta</option>
-          <option value="media">Média</option>
-          <option value="baixa">Baixa</option>
-        </select>
-      </div>
-      <div class="wrapper">
-        <label for="description">Descrição do chamado</label><br>
-        <textarea id="description" name="description" aria-label="Descrição do chamado" placeholder="Descreva o chamado aqui"></textarea>
-      </div>
-      <button type="submit">Adicionar Chamado</button>
-    </form>
+<section class="tickets-page">
+  <header class="page-header"><div><span class="eyebrow">CENTRAL DE ATENDIMENTO</span><h1>Chamados</h1><p>Registre solicitações, acompanhe o atendimento e mantenha o histórico.</p></div><div class="summary"><strong>{{openCount()}}</strong><span>em aberto</span></div></header>
+  <p class="notice" role="status">{{notice()}}</p>@if(error()){<p class="error" role="alert">{{error()}}</p>}
+  <div class="layout">
+    <section class="panel"><h2>{{editing()?'Editar chamado':'Abrir chamado'}}</h2><p class="muted">Informe os dados do solicitante e descreva o problema ou serviço solicitado.</p>
+      <form #f="ngForm" (ngSubmit)="save(f)">
+        <div class="grid">
+          <label>Solicitante<input name="solicitante" [(ngModel)]="form.solicitante" required maxlength="120" placeholder="Nome do colaborador"></label>
+          <label>Empresa<select name="empresa" [(ngModel)]="form.empresa"><option>Rio Piranema</option><option>Coesa</option></select></label>
+          <label>Setor<input name="setor" [(ngModel)]="form.setor" required placeholder="Ex.: Manutenção"></label>
+          <label>Canal da solicitação<select name="canal" [(ngModel)]="form.canal"><option>Presencial</option><option>Telefone/Ramal</option><option>WhatsApp</option><option>E-mail</option><option>Microsoft Teams</option><option>Sistema de chamados</option><option>Outro</option></select></label>
+          <label>Tipo de chamado<select name="tipo" [(ngModel)]="form.tipo"><option>Incidente</option><option>Requisição de serviço</option><option>Dúvida/Orientação</option><option>Melhoria</option><option>Instalação/Configuração</option></select></label>
+          <label>Categoria<select name="categoria" [(ngModel)]="form.categoria" required><option value="">Selecione</option><option>Hardware (computador/notebook)</option><option>Software/Aplicativos</option><option>Rede/Internet/Wi-Fi</option><option>E-mail/Microsoft 365</option><option>Impressora/Scanner</option><option>Acesso/Senha/Permissão</option><option>Sistema Minerion</option><option>Telefonia/Ramal/Celular</option><option>CFTV/Câmeras</option><option>Backup/Arquivos</option><option>Outro</option></select></label>
+          <label>Prioridade<select name="prioridade" [(ngModel)]="form.prioridade"><option>Crítica</option><option>Alta</option><option>Média</option><option>Baixa</option></select></label>
+          <label>Responsável<input name="responsavel" [(ngModel)]="form.responsavel" placeholder="Técnico responsável"></label>
+          <label class="wide">Título / Resumo<input name="titulo" [(ngModel)]="form.titulo" required maxlength="160" placeholder="Resuma a solicitação"></label>
+          <label class="wide">Descrição do problema / solicitação<textarea name="descricao" [(ngModel)]="form.descricao" required rows="5" maxlength="5000" placeholder="Informe o que aconteceu, quando começou, equipamento, patrimônio, local e mensagens de erro..."></textarea></label>
+          <label>Status<select name="status" [(ngModel)]="form.status"><option>Aberto</option><option>Em contato</option><option>Em atendimento</option><option>Aguardando usuário</option><option>Aguardando terceiro</option><option>Resolvido</option><option>Fechado</option><option>Cancelado</option></select></label>
+          <label class="wide">Solução aplicada<textarea name="solucao" [(ngModel)]="form.solucao" rows="3" placeholder="Descreva os procedimentos realizados e os testes efetuados."></textarea></label>
+          <label class="wide">Observações<textarea name="observacoes" [(ngModel)]="form.observacoes" rows="2" placeholder="Informações adicionais, dependências ou retorno combinado."></textarea></label>
+        </div>
+        <div class="actions"><button type="submit" [disabled]="f.invalid||loading()">{{editing()?'Salvar alterações':'Registrar chamado'}}</button>@if(editing()){<button type="button" class="secondary" (click)="reset(f)">Cancelar</button>}</div>
+        <small class="muted">A abertura é registrada automaticamente. Os dados ficam sincronizados no Supabase por conta.</small>
+      </form>
+    </section>
+    <section class="list"><div class="list-head"><div><h2>Histórico de chamados</h2><p class="muted">{{tickets().length}} registro(s)</p></div></div>
+      <input class="search" type="search" placeholder="Buscar por título, solicitante ou ID..." [ngModel]="search()" (ngModelChange)="search.set($event)">
+      <select class="filter" [ngModel]="statusFilter()" (ngModelChange)="statusFilter.set($event)"><option value="">Todos os status</option><option>Aberto</option><option>Em contato</option><option>Em atendimento</option><option>Aguardando usuário</option><option>Aguardando terceiro</option><option>Resolvido</option><option>Fechado</option><option>Cancelado</option></select>
+      @if(loading()){<p class="muted">Carregando chamados...</p>}
+      @for(t of filtered();track t.id){<article class="ticket"><div class="ticket-top"><span class="ticket-id">{{t.id}}</span><span class="status">{{t.status}}</span></div><h3>{{t.titulo}}</h3><p>{{t.descricao}}</p><div class="meta">{{t.solicitante}} · {{t.empresa}} / {{t.setor}} · {{t.prioridade}}</div><div class="meta">{{t.categoria}} · {{t.canal}} · {{t.createdAt|date:'dd/MM/yyyy HH:mm'}}</div>@if(t.solucao){<p class="solution"><b>Solução:</b> {{t.solucao}}</p>}<div class="ticket-actions"><button type="button" class="secondary" (click)="edit(t,f)">Editar</button><button type="button" class="danger" (click)="remove(t)">Excluir</button></div></article>}@empty{<p class="empty">Nenhum chamado encontrado.</p>}
+    </section>
   </div>
 </section>
