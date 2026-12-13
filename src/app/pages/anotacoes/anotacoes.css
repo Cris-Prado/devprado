@@ -53,3 +53,6 @@ aside .row { padding-inline:0; }
 article > input::spelling-error {
   text-decoration: underline dashed #e33445 2px;
 }
+.grafia { position:fixed; inset:auto; margin:0; width:min(220px,94vw); max-height:min(170px,80vh); overflow:auto; background:var(--surface); color:var(--text); border:1px solid var(--border); border-radius:12px; padding:6px; box-shadow:0 8px 28px #08142a30; }
+.grafia small { display:block; padding:5px 10px; color:var(--muted); }
+.grafia button { display:block; width:100%; text-align:left; border:0; overflow-wrap:anywhere; }

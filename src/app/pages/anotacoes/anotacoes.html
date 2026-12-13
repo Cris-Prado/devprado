@@ -49,7 +49,7 @@
     }
     @if (revisando) {
       <aside aria-label="Revisão do texto">
-        <p>Ortografia em português (Brasil) · Clique com o botão direito nas palavras sublinhadas pelo navegador para ver sugestões.</p>
+        <p>Ortografia em português (Brasil) · Clique em uma palavra com tracejado vermelho para ver até três sugestões.</p>
         <strong aria-live="polite">Ortografia e espaçamento · {{ sugestoes().length }} sugestões</strong>
         @for (item of sugestoes(); track item) {
           <div class="row">
@@ -59,7 +59,16 @@
         }
       </aside>
     }
-    <div #editor lang="pt-BR" spellcheck="true" class="editor" contenteditable="true" role="textbox" aria-label="Conteúdo da anotação"
+    <div #editor (click)="clicarPalavra($event)" lang="pt-BR" spellcheck="true" class="editor" contenteditable="true" role="textbox" aria-label="Conteúdo da anotação"
       aria-multiline="true" (input)="changed()" (paste)="paste($event)" (drop)="$event.preventDefault()"></div>
   </article>
 </section>
+
+<div popover="auto" #menuGrafia class="grafia" role="group" aria-label="Sugestões de escrita">
+  <small>Sugestões</small>
+  @for (opcao of opcoes(); track opcao) {
+    <button (click)="substituirPalavra(opcao)">{{ opcao }}</button>
+  } @empty {
+    <small>{{ buscando() ? 'Buscando…' : 'Nenhuma sugestão encontrada.' }}</small>
+  }
+</div>
