@@ -22,6 +22,7 @@ const defaults: UserPreferences = {
     dashboard: { visible: true, label: 'Dashboard' },
     tarefas: { visible: true, label: 'Tarefas' },
     kanban: { visible: true, label: 'Kanban' },
+    anotacoes: { visible: true, label: 'Anotações' },
     agenda: { visible: true, label: 'Agenda' },
     chamados: { visible: true, label: 'Chamados' },
   },

@@ -29,6 +29,11 @@ export const routes: Routes = [
         path: 'dashboard',
         loadComponent: () => import('./pages/dashboard/dashboard').then((m) => m.Dashboard),
       },
+      {
+        path: 'anotacoes',
+        loadComponent: () => import('./pages/anotacoes/anotacoes').then(m => m.Anotacoes),
+        canDeactivate: [component => component.canLeave()],
+      },
       { path: 'agenda', loadComponent: () => import('./pages/agenda/agenda').then((m) => m.Agenda) },
       {
         path: 'chamados',
