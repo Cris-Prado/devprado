@@ -1,0 +1,4 @@
+RewriteEngine On
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^(anotacoes|login|dashboard|auth/callback|register|perfil|configuracoes|tarefas|agenda|kanban|chamados)/?$ /index.html [L]
