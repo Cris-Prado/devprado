@@ -1,16 +1,29 @@
 <header>
   <h1>Anotações</h1>
   <span role="status">{{ status() }}</span>
-  <button [disabled]="!ready()" (click)="create()">+ Nova anotação</button>
+  <button [disabled]="!ready() || saving()" (click)="create()">+ Nova anotação</button>
   <button class="primary" [disabled]="!dirty || saving()" (click)="save()">Salvar</button>
 </header>
+<nav aria-label="Anotações">
+  <button [class.selected]="!list" [disabled]="saving()" (click)="list = false">Editor</button>
+  <button [class.selected]="list" [disabled]="saving()" (click)="list = true">Minhas anotações</button>
+</nav>
 <section>
-  <nav aria-label="Minhas anotações">
-    @for (note of notes; track note; let i = $index) {
-      <button [class.selected]="index === i" (click)="open(i)">{{ note.title.trim() || 'Sem título' }}</button>
-    }
-  </nav>
-  <article [hidden]="!ready()">
+  @if (list && ready()) {
+    <div class="collection">
+      @for (note of notes; track note.id; let i = $index) {
+        @if (note.updated_at || dirty || note.title || note.body) {
+          <div class="row">
+            <button [disabled]="saving()" (click)="open(i)">{{ note.title.trim() || 'Sem título' }}</button>
+            <button class="remove" [disabled]="saving()" (click)="remove(note)">Excluir</button>
+          </div>
+        } @else {
+          <p>Nenhuma anotação ainda. Clique em “Nova anotação” para começar.</p>
+        }
+      }
+    </div>
+  }
+  <article [hidden]="!ready() || list">
     <input #title aria-label="Título da anotação" placeholder="Sem título" maxlength="160"
       [value]="notes[index]?.title ?? ''" (input)="notes[index].title = title.value; changed()">
     <div class="tools" role="group" aria-label="Formatação" (mousedown)="($any($event.target).closest('button')) && $event.preventDefault()">

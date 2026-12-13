@@ -28,3 +28,11 @@ input[type=color] { width:28px; height:28px; border:0; background:transparent; c
   nav button { width:auto; flex:none; max-width:200px; }
   h1 { width:100%; }
 }
+section { display:block; }
+nav { display:flex; gap:6px; margin-bottom:14px; padding:5px; width:fit-content; max-width:100%; }
+nav button { width:auto; font-weight:600; }
+.collection { background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:14px; }
+.row { display:flex; align-items:center; gap:10px; padding:8px; }
+.row + .row { border-top:1px solid var(--border); }
+.row button:first-child { flex:1; text-align:left; border:0; overflow-wrap:anywhere; }
+.remove { color:#d13d50; }
