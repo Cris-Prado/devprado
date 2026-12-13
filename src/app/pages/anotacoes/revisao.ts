@@ -1,4 +1,5 @@
 export interface Sugestao {
+  desconhecida?: boolean;
   trecho: string;
   motivo: string;
   faixa: Range;
@@ -23,7 +24,7 @@ const grafias = new Map(Object.entries({
 }));
 
 // Combine inline spans for analysis, keeping paragraph and list boundaries intact.
-export function revisar(editor: HTMLElement): Sugestao[] {
+export function revisar(editor: HTMLElement, desconhecida?: (palavra: string) => boolean): Sugestao[] {
   const resultados: Sugestao[] = [];
   let texto = '';
   let partes: { no: Text; inicio: number }[] = [];
@@ -35,13 +36,13 @@ export function revisar(editor: HTMLElement): Sugestao[] {
       while (i + 1 < partes.length && partes[i + 1].inicio <= pos) i++;
       return [partes[i].no, pos - partes[i].inicio];
     }
-    function sugerir(pos: number, tamanho: number, motivo: string, substituir: string) {
+    function sugerir(pos: number, tamanho: number, motivo: string, substituir: string, incerta = false) {
       const faixa = document.createRange();
       faixa.setStart(...ponto(pos));
       const [fim, offset] = ponto(pos + tamanho - 1);
       faixa.setEnd(fim, offset + 1);
       const trecho = texto.slice(Math.max(0, pos - 18), pos + tamanho + 18).replace(/[ \u00a0]/g, '·');
-      resultados.push({ trecho, faixa, motivo, substituir });
+      resultados.push({ desconhecida: incerta, trecho, faixa, motivo, substituir });
     }
     for (const m of texto.matchAll(/https?:\/\/\S+|\S+@\S+|[ \u00a0]+|[\p{L}\p{M}\d_]+/gu)) {
       const valor = m[0];
@@ -52,7 +53,12 @@ export function revisar(editor: HTMLElement): Sugestao[] {
         if (valor.length > manter) sugerir(pos + manter, valor.length - manter, 'Espaço extra', '');
       } else {
         const palavra = grafias.get(valor.toLowerCase());
-        if (!palavra) continue;
+        if (!palavra) {
+          if (/^[\p{L}\p{M}]{2,64}$/u.test(valor) && desconhecida?.(valor.normalize('NFC'))) {
+            sugerir(pos, valor.length, 'Verificar “' + valor + '”', '', true);
+          }
+          continue;
+        }
         const ajuste = valor === valor.toUpperCase() ? palavra.toUpperCase()
           : valor[0] === valor[0].toUpperCase() ? palavra[0].toUpperCase() + palavra.slice(1) : palavra;
         sugerir(pos, valor.length, valor + ' → ' + ajuste, ajuste);
