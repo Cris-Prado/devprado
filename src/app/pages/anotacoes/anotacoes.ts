@@ -1,3 +1,4 @@
+import { revisar, type Sugestao } from "./revisao";
 import { ChangeDetectionStrategy, Component, ElementRef, HostListener, ViewChild, inject, signal } from '@angular/core';
 import { SupabaseService } from '../../core/services/supabase';
 import { AuthService } from '../../core/services/auth';
@@ -40,6 +41,38 @@ export class Anotacoes {
   private generation = this.auth.generation;
   private owner = '';
   list = false;
+  revisando = false;
+  sugestoes: Sugestao[] = [];
+
+  revisarTexto() {
+    this.revisando = !this.revisando;
+    this.atualizarRevisao();
+  }
+
+  private atualizarRevisao() {
+    this.sugestoes = this.revisando ? revisar(this.editor.nativeElement) : [];
+  }
+
+  selecionar(item: Sugestao) {
+    this.editor.nativeElement.focus();
+    const selecao = window.getSelection();
+    selecao?.removeAllRanges();
+    selecao?.addRange(item.faixa);
+    this.remember();
+  }
+
+  corrigir(item: Sugestao) {
+    this.selecionar(item);
+    if (!this.editor.nativeElement.contains(item.faixa.commonAncestorContainer) || item.faixa.collapsed) return;
+    if (item.substituir) {
+      document.execCommand('insertText', false, item.substituir);
+    } else {
+      // Browser deletion can swallow the adjacent separator across formatted spans.
+      item.faixa.deleteContents();
+      this.changed();
+    }
+    this.atualizarRevisao();
+  }
 
   private table() {
     if (!this.auth.isCurrent(this.generation) || this.auth.user()?.id !== this.owner) {
@@ -84,6 +117,7 @@ export class Anotacoes {
     this.list = false;
     this.index = index;
     this.editor.nativeElement.replaceChildren(restore(this.notes[index].body));
+    this.atualizarRevisao();
   }
 
   create() {
@@ -96,6 +130,7 @@ export class Anotacoes {
   }
 
   changed() {
+    this.atualizarRevisao();
     this.notes[this.index].body = this.editor.nativeElement.innerHTML;
     this.pending.add(this.notes[this.index].id);
     this.dirty = true;

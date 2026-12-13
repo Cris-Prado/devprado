@@ -36,3 +36,9 @@ nav button { width:auto; font-weight:600; }
 .row + .row { border-top:1px solid var(--border); }
 .row button:first-child { flex:1; text-align:left; border:0; overflow-wrap:anywhere; }
 .remove { color:#d13d50; }
+.tools .review-toggle { color:var(--accent); font-weight:600; margin-left:auto; }
+aside { max-height:15rem; overflow:auto; padding:14px; background:var(--surface-hover); font-size:.85rem; border-bottom:1px solid var(--border); }
+aside p,aside small { color:var(--muted); display:block; }
+aside p { margin-bottom:8px; }
+aside small { font-family:monospace; margin-top:4px; }
+aside .row { padding-inline:0; }

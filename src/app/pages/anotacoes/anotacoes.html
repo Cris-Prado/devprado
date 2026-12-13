@@ -24,7 +24,7 @@
     </div>
   }
   <article [hidden]="!ready() || list">
-    <input #title aria-label="Título da anotação" placeholder="Sem título" maxlength="160"
+    <input #title lang="pt-BR" spellcheck="true" aria-label="Título da anotação" placeholder="Sem título" maxlength="160"
       [value]="notes[index]?.title ?? ''" (input)="notes[index].title = title.value; changed()">
     <div class="tools" role="group" aria-label="Formatação" (mousedown)="($any($event.target).closest('button')) && $event.preventDefault()">
       <button title="Negrito" (click)="format('bold')"><b>N</b></button>
@@ -41,8 +41,22 @@
       <button title="Lista com pontos" (click)="format('insertUnorderedList')">• Lista</button>
       <button title="Lista com letras" (click)="format('ordered','lower-alpha')">a.</button>
       <button title="Lista numerada" (click)="format('ordered','decimal')">1.</button>
+      <button class="review-toggle" [class.selected]="revisando" [attr.aria-expanded]="revisando"
+        (click)="revisarTexto()">Revisar texto @if (revisando) { ({{ sugestoes.length }}) }</button>
     </div>
-    <div #editor class="editor" contenteditable="true" role="textbox" aria-label="Conteúdo da anotação"
+    @if (revisando) {
+      <aside aria-label="Revisão do texto">
+        <p>Ortografia em português (Brasil) · Clique com o botão direito nas palavras sublinhadas pelo navegador para ver sugestões.</p>
+        <strong aria-live="polite">Espaços extras e grafias frequentes · {{ sugestoes.length }} sugestões</strong>
+        @for (item of sugestoes; track item) {
+          <div class="row">
+            <button (click)="selecionar(item)" title="Selecionar trecho">{{ item.motivo }}<small>{{ item.trecho }}</small></button>
+            <button (click)="corrigir(item)">{{ item.substituir ? 'Corrigir' : 'Remover espaço' }}</button>
+          </div>
+        }
+      </aside>
+    }
+    <div #editor lang="pt-BR" spellcheck="true" class="editor" contenteditable="true" role="textbox" aria-label="Conteúdo da anotação"
       aria-multiline="true" (input)="changed()" (paste)="paste($event)" (drop)="$event.preventDefault()"></div>
   </article>
 </section>
