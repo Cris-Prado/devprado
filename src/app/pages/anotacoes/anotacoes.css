@@ -42,3 +42,14 @@ aside p,aside small { color:var(--muted); display:block; }
 aside p { margin-bottom:8px; }
 aside small { font-family:monospace; margin-top:4px; }
 aside .row { padding-inline:0; }
+
+/* Include text inside formatted spans and list items. */
+:host ::ng-deep .editor::highlight(devprado-grafia),
+:host ::ng-deep .editor *::highlight(devprado-grafia) {
+  text-decoration: underline dashed #e33445 2px;
+}
+:host ::ng-deep .editor::spelling-error,
+:host ::ng-deep .editor *::spelling-error,
+article > input::spelling-error {
+  text-decoration: underline dashed #e33445 2px;
+}

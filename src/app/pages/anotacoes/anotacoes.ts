@@ -49,8 +49,24 @@ export class Anotacoes {
     this.atualizarRevisao();
   }
 
+  private timerRevisao?: ReturnType<typeof setTimeout>;
+
   private atualizarRevisao() {
-    this.sugestoes = this.revisando ? revisar(this.editor.nativeElement) : [];
+    clearTimeout(this.timerRevisao);
+    const achados = revisar(this.editor.nativeElement);
+    this.sugestoes = this.revisando ? achados : [];
+    // The overlay never becomes part of the note HTML or the undo history.
+    if (typeof Highlight === 'undefined' || !CSS.highlights) return;
+    const palavras = new Highlight();
+    for (const item of achados) {
+      if (item.substituir) palavras.add(item.faixa);
+    }
+    CSS.highlights.set('devprado-grafia', palavras);
+  }
+
+  ngOnDestroy() {
+    clearTimeout(this.timerRevisao);
+    CSS.highlights?.delete('devprado-grafia');
   }
 
   selecionar(item: Sugestao) {
@@ -130,7 +146,12 @@ export class Anotacoes {
   }
 
   changed() {
-    this.atualizarRevisao();
+    if (this.revisando) {
+      this.atualizarRevisao();
+    } else {
+      clearTimeout(this.timerRevisao);
+      this.timerRevisao = setTimeout(() => this.atualizarRevisao(), 200);
+    }
     this.notes[this.index].body = this.editor.nativeElement.innerHTML;
     this.pending.add(this.notes[this.index].id);
     this.dirty = true;
