@@ -251,3 +251,5 @@ button:focus-visible {
   width: 34px; height: 34px; border: 0; border-radius: 8px;
   background: var(--surface-hover); color: var(--text); font-size: 24px; cursor: pointer;
 }
+
+.brand-icon.company-logo { display:block; object-fit:contain; background:transparent; }

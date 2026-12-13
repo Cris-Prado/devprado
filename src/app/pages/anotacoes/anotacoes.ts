@@ -42,15 +42,121 @@ export class Anotacoes {
   private owner = '';
   list = false;
   revisando = false;
-  sugestoes: Sugestao[] = [];
+  readonly sugestoes = signal<Sugestao[]>([]);
 
   revisarTexto() {
     this.revisando = !this.revisando;
     this.atualizarRevisao();
   }
 
-  private atualizarRevisao() {
-    this.sugestoes = this.revisando ? revisar(this.editor.nativeElement) : [];
+  private timerRevisao?: ReturnType<typeof setTimeout>;
+
+  private motor?: Worker;
+  private revisaoId = 0;
+  readonly dicionario = signal<'carregando' | 'pronto' | 'falha'>('carregando');
+
+  private iniciarDicionario() {
+    const falha = () => {
+      this.motor?.terminate();
+      this.motor = undefined;
+      this.buscando.set(false);
+      this.dicionario.set('falha');
+    };
+    try {
+      this.motor = new Worker(new URL('ortografia/verificar.js?v=2', document.baseURI), { type: 'module' });
+      this.motor.onerror = falha;
+      this.motor.onmessage = ({ data }) => {
+        if (data.tipo === 'sugerir') {
+          if (data.id === this.pedido) {
+            this.opcoes.set(data.opcoes);
+            this.buscando.set(false);
+          }
+          return;
+        }
+        if (data.falha) return falha();
+        if (data.pronto) {
+          this.dicionario.set('pronto');
+          this.atualizarRevisao();
+        } else if (data.id === this.revisaoId) {
+          this.atualizarRevisao(new Set<string>(data.erros));
+        }
+      };
+    } catch { falha(); }
+  }
+
+  private atualizarRevisao(erros?: Set<string>) {
+    clearTimeout(this.timerRevisao);
+    const id = ++this.revisaoId;
+    const palavrasUnicas = new Set<string>();
+    const achados = revisar(this.editor.nativeElement, palavra => {
+      if (erros) return erros.has(palavra);
+      palavrasUnicas.add(palavra);
+      return false;
+    });
+    if (!erros && palavrasUnicas.size && this.dicionario() === 'pronto') {
+      this.motor?.postMessage({ id, palavras: [...palavrasUnicas] });
+    }
+    this.marcadas = achados.filter(item => item.substituir || item.desconhecida);
+    this.sugestoes.set(this.revisando ? achados : []);
+    // The overlay never becomes part of the note HTML or the undo history.
+    if (typeof Highlight === 'undefined' || !CSS.highlights) return;
+    const palavras = new Highlight();
+    for (const item of achados) {
+      if (item.substituir || item.desconhecida) palavras.add(item.faixa);
+    }
+    CSS.highlights.set('devprado-grafia', palavras);
+  }
+
+  @ViewChild('menuGrafia', { static: true }) menuGrafia!: ElementRef<HTMLElement>;
+  private marcadas: Sugestao[] = [];
+  private alvo?: Sugestao;
+  private pedido = 0;
+  readonly opcoes = signal<string[]>([]);
+  readonly buscando = signal(false);
+
+  @HostListener('window:resize')
+  fecharMenu() {
+    this.pedido++;
+    this.alvo = undefined;
+    const menu = this.menuGrafia?.nativeElement;
+    if (menu?.matches(':popover-open')) menu.hidePopover();
+  }
+
+  clicarPalavra(event: MouseEvent) {
+    this.fecharMenu();
+    if (!window.getSelection()?.isCollapsed) return;
+    for (const item of this.marcadas) {
+      const rect = Array.from(item.faixa.getClientRects()).find(r =>
+        event.clientX >= r.left && event.clientX <= r.right &&
+        event.clientY >= r.top - 1 && event.clientY <= r.bottom + 3);
+      if (!rect || item.faixa.collapsed) continue;
+      const palavra = item.faixa.toString().normalize('NFC');
+      this.alvo = item;
+      this.opcoes.set(item.substituir ? [item.substituir] : []);
+      this.buscando.set(this.dicionario() === 'pronto');
+      if (this.buscando()) {
+        this.motor?.postMessage({ tipo: 'sugerir', id: this.pedido, palavra, preferida: item.substituir });
+      }
+      const menu = this.menuGrafia.nativeElement;
+      menu.style.left = Math.max(8, Math.min(rect.left, window.innerWidth - 228)) + 'px';
+      menu.style.top = Math.max(8, rect.bottom + 184 < window.innerHeight ? rect.bottom + 7 : rect.top - 178) + 'px';
+      menu.showPopover();
+      return;
+    }
+  }
+
+  substituirPalavra(texto: string) {
+    const item = this.alvo;
+    this.fecharMenu();
+    if (item && !item.faixa.collapsed) {
+      this.corrigir({ ...item, desconhecida: false, substituir: texto });
+    }
+  }
+
+  ngOnDestroy() {
+    this.motor?.terminate();
+    clearTimeout(this.timerRevisao);
+    CSS.highlights?.delete('devprado-grafia');
   }
 
   selecionar(item: Sugestao) {
@@ -63,6 +169,7 @@ export class Anotacoes {
 
   corrigir(item: Sugestao) {
     this.selecionar(item);
+    if (item.desconhecida) return;
     if (!this.editor.nativeElement.contains(item.faixa.commonAncestorContainer) || item.faixa.collapsed) return;
     if (item.substituir) {
       document.execCommand('insertText', false, item.substituir);
@@ -96,6 +203,7 @@ export class Anotacoes {
   dirty = false;
 
   async ngOnInit() {
+    this.iniciarDicionario();
     try {
       await this.auth.ready;
       this.owner = this.auth.user()!.id;
@@ -113,6 +221,7 @@ export class Anotacoes {
   }
 
   open(index: number) {
+    this.fecharMenu();
     this.range = undefined;
     this.list = false;
     this.index = index;
@@ -130,7 +239,14 @@ export class Anotacoes {
   }
 
   changed() {
-    this.atualizarRevisao();
+    this.fecharMenu();
+    this.revisaoId++;
+    if (this.revisando) {
+      this.atualizarRevisao();
+    } else {
+      clearTimeout(this.timerRevisao);
+      this.timerRevisao = setTimeout(() => this.atualizarRevisao(), 200);
+    }
     this.notes[this.index].body = this.editor.nativeElement.innerHTML;
     this.pending.add(this.notes[this.index].id);
     this.dirty = true;

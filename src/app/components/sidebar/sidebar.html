@@ -9,7 +9,11 @@
 <aside id="app-sidebar" class="sidebar" [class.is-open]="open">
   <div class="sidebar-header">
     <a routerLink="/dashboard" class="brand" (click)="navigate.emit()">
-      <span class="brand-icon" aria-hidden="true">D</span>
+      @if (settings.organization()?.logo; as logo) {
+        <img class="brand-icon company-logo" [src]="logo" alt="">
+      } @else {
+        <span class="brand-icon" aria-hidden="true">D</span>
+      }
 
       <span class="brand-name">
         {{ settings.organizationName() }}
@@ -122,3 +126,4 @@
     Seu espaço de trabalho
   </div>
 </aside>
+

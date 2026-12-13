@@ -22,6 +22,16 @@
               {
                 "glob": "**/*",
                 "input": "public"
+              },
+              {
+                "glob": "{index.aff,index.dic,license}",
+                "input": "node_modules/dictionary-pt",
+                "output": "ortografia/pt"
+              },
+              {
+                "glob": "{dist/*.js,wasm/*,COPYING*}",
+                "input": "node_modules/hunspell-wasm",
+                "output": "ortografia/motor"
               }
             ],
             "styles": ["src/styles.css"]

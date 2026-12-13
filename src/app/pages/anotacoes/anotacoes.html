@@ -42,21 +42,33 @@
       <button title="Lista com letras" (click)="format('ordered','lower-alpha')">a.</button>
       <button title="Lista numerada" (click)="format('ordered','decimal')">1.</button>
       <button class="review-toggle" [class.selected]="revisando" [attr.aria-expanded]="revisando"
-        (click)="revisarTexto()">Revisar texto @if (revisando) { ({{ sugestoes.length }}) }</button>
+        (click)="revisarTexto()">Revisar texto @if (revisando) { ({{ sugestoes().length }}) }</button>
     </div>
+    @if (dicionario() !== 'pronto') {
+      <aside role="status">{{ dicionario() === 'carregando' ? 'Carregando dicionário de português…' : 'Não foi possível carregar o dicionário. Revisão limitada.' }}</aside>
+    }
     @if (revisando) {
       <aside aria-label="Revisão do texto">
-        <p>Ortografia em português (Brasil) · Clique com o botão direito nas palavras sublinhadas pelo navegador para ver sugestões.</p>
-        <strong aria-live="polite">Espaços extras e grafias frequentes · {{ sugestoes.length }} sugestões</strong>
-        @for (item of sugestoes; track item) {
+        <p>Ortografia em português (Brasil) · Clique em uma palavra com tracejado vermelho para ver até três sugestões.</p>
+        <strong aria-live="polite">Ortografia e espaçamento · {{ sugestoes().length }} sugestões</strong>
+        @for (item of sugestoes(); track item) {
           <div class="row">
             <button (click)="selecionar(item)" title="Selecionar trecho">{{ item.motivo }}<small>{{ item.trecho }}</small></button>
-            <button (click)="corrigir(item)">{{ item.substituir ? 'Corrigir' : 'Remover espaço' }}</button>
+            <button (click)="corrigir(item)">{{ item.desconhecida ? 'Selecionar' : item.substituir ? 'Corrigir' : 'Remover espaço' }}</button>
           </div>
         }
       </aside>
     }
-    <div #editor lang="pt-BR" spellcheck="true" class="editor" contenteditable="true" role="textbox" aria-label="Conteúdo da anotação"
+    <div #editor (click)="clicarPalavra($event)" lang="pt-BR" spellcheck="true" class="editor" contenteditable="true" role="textbox" aria-label="Conteúdo da anotação"
       aria-multiline="true" (input)="changed()" (paste)="paste($event)" (drop)="$event.preventDefault()"></div>
   </article>
 </section>
+
+<div popover="auto" #menuGrafia class="grafia" role="group" aria-label="Sugestões de escrita">
+  <small>Sugestões</small>
+  @for (opcao of opcoes(); track opcao) {
+    <button (click)="substituirPalavra(opcao)">{{ opcao }}</button>
+  } @empty {
+    <small>{{ buscando() ? 'Buscando…' : 'Nenhuma sugestão encontrada.' }}</small>
+  }
+</div>
