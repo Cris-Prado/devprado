@@ -12,8 +12,28 @@
       </nav>
       <div class="content">
         @if(tab()==='organization'){
-          <section class="panel"><div class="panel-heading"><div><h2>Identidade da organização</h2><p>O nome será exibido na navegação do workspace.</p></div><span class="tag">{{settings.organization()?.role}}</span></div>
-            <form (ngSubmit)="saveOrganization()"><label>Nome principal<input name="organizationName" [(ngModel)]="organizationName" required maxlength="120" placeholder="Nome da sua empresa"></label><div class="actions"><button type="submit" [disabled]="busy()||!settings.isAdmin()">Salvar identidade</button></div></form>
+          <section class="panel"><div class="panel-heading"><div><h2>Identidade da organização</h2><p>O nome e o ícone aparecem na barra lateral de todos os membros.</p></div><span class="tag">{{settings.organization()?.role}}</span></div>
+            <form (ngSubmit)="saveOrganization()">
+              <div class="identity">
+                <div class="preview" aria-label="Prévia do ícone">
+                  @if (logo(); as image) { <img [src]="image" alt="Ícone da empresa"> } @else { D }
+                </div>
+                <div>
+                  <strong>Ícone da empresa</strong>
+                  <p>PNG, JPG ou WebP de até 5 MB. Prefira uma imagem quadrada.</p>
+                  @if (settings.isAdmin()) {
+                    <input hidden #file type="file" accept="image/png,image/jpeg,image/webp" (change)="chooseLogo(file)">
+                    <div class="logo-actions">
+                      <button type="button" class="secondary" [disabled]="busy()" (click)="file.click()">{{ logo() ? 'Trocar ícone' : 'Escolher ícone' }}</button>
+                      @if (logo()) {
+                        <button type="button" class="secondary" [disabled]="busy()" (click)="removeLogo()">Remover ícone</button>
+                      }
+                    </div>
+                    @if (logoDraft() !== undefined) { <p>Clique em “Salvar identidade” para aplicar a alteração.</p> }
+                  }
+                </div>
+              </div>
+              <label>Nome principal<input name="organizationName" [disabled]="busy() || !settings.isAdmin()" [(ngModel)]="organizationName" required maxlength="120" placeholder="Nome da sua empresa"></label><div class="actions"><button type="submit" [disabled]="busy()||!settings.isAdmin()">Salvar identidade</button></div></form>
             @if(!settings.isAdmin()){<p class="hint">Somente proprietários e administradores podem alterar a identidade.</p>}
           </section>
           <section class="panel"><h2>Organização atual</h2><div class="info-row"><span>Nome</span><strong>{{settings.organizationName()}}</strong></div><div class="info-row"><span>Seu perfil</span><strong>{{settings.organization()?.role}}</strong></div><div class="info-row"><span>ID da organização</span><code>{{settings.organization()?.id}}</code></div></section>

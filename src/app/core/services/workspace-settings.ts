@@ -13,7 +13,7 @@ export interface UserPreferences {
   accent: AccentColor;
   modules: Record<string, ModulePreference>;
 }
-export interface Organization { id: string; name: string; role: string; }
+export interface Organization { id: string; name: string; role: string; logo?: string | null; }
 export interface ClientCompany { id: string; name: string; document: string; contact: string; email: string; created_at?: string; }
 
 const defaults: UserPreferences = {
@@ -95,7 +95,13 @@ export class WorkspaceSettingsService {
       if (error) throw databaseError(error);
       const row = Array.isArray(data) ? data[0] : data;
       if (!row?.id || !row.role) throw new Error('Não foi possível identificar a organização ativa.');
-      this.organization.set({ id: row.id, name: row.name, role: row.role });
+      const { data: identity, error: logoError } = await this.supabase.from('organizations')
+        .select('logo_data').eq('id', row.id).abortSignal(this.abort.signal).single()
+        .setHeader('Authorization', this.authorization());
+      this.assertSession();
+      this.organization.set({ id: row.id, name: row.name, role: row.role,
+        logo: logoError ? undefined : identity?.logo_data });
+
       const key = await this.storage.userKey('devprado-preferences');
       const saved = await this.storage.load<UserPreferences>(key, defaults);
       this.assertSession();
@@ -140,17 +146,19 @@ export class WorkspaceSettingsService {
     this.document.documentElement.style.setProperty('--accent-bg', background);
   }
 
-  async renameOrganization(name: string): Promise<void> {
+  async saveIdentity(name: string, logo?: string | null): Promise<void> {
     this.assertSession();
     const current = this.organization();
     const clean = name.trim();
     if (!current || !clean) throw new Error('Informe um nome válido para a organização.');
-    const { data, error } = await this.supabase.from('organizations').update({ name: clean })
-      .eq('id', current.id).select('id,name').abortSignal(this.abort.signal).single()
+    if (!this.isAdmin()) throw new Error('Sem permissão para alterar a identidade.');
+    const fields = logo === undefined ? { name: clean } : { name: clean, logo_data: logo };
+    const { data, error } = await this.supabase.from('organizations').update(fields)
+      .eq('id', current.id).select('id,name,logo_data').abortSignal(this.abort.signal).single()
       .setHeader('Authorization', this.authorization());
     this.assertSession();
     if (error) throw databaseError(error);
-    this.organization.set({ ...current, name: data.name });
+    this.organization.set({ ...current, name: data.name, logo: data.logo_data });
   }
 
   async loadCompanies(): Promise<void> {
@@ -203,3 +211,4 @@ export class WorkspaceSettingsService {
   moduleVisible(key: string): boolean { return this.preferences().modules[key]?.visible ?? true; }
   moduleLabel(key: string, fallback: string): string { return this.preferences().modules[key]?.label?.trim() || fallback; }
 }
+

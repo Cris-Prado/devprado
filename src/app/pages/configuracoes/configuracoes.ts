@@ -10,6 +10,46 @@ export class Configuracoes {
   readonly error = signal('');
   readonly notice = signal('');
   organizationName = '';
+  readonly logoDraft = signal<string | null | undefined>(undefined);
+  readonly logo = computed(() => this.logoDraft() === undefined
+    ? this.settings.organization()?.logo : this.logoDraft());
+
+  async chooseLogo(input: HTMLInputElement) {
+    const file = input.files?.[0];
+    input.value = '';
+    if (!file || !this.settings.isAdmin() || this.busy()) return;
+    this.busy.set(true);
+    this.error.set('');
+    this.notice.set('');
+    try {
+      if (!['image/png','image/jpeg','image/webp'].includes(file.type) || file.size > 5242880) {
+        this.error.set('Escolha uma imagem PNG, JPG ou WebP de até 5 MB.');
+        return;
+      }
+      const image = await createImageBitmap(file);
+      try {
+        const size = 128;
+        const canvas = document.createElement('canvas');
+        canvas.width = canvas.height = size;
+        const ctx = canvas.getContext('2d')!;
+        const scale = size / Math.max(image.width, image.height);
+        const w = image.width * scale, h = image.height * scale;
+        ctx.imageSmoothingQuality = 'high';
+        ctx.drawImage(image, (size - w) / 2, (size - h) / 2, w, h);
+        const encoded = canvas.toDataURL('image/webp', 0.9);
+        if (!encoded.startsWith('data:image/webp;') || encoded.length > 65536) throw Error();
+        this.logoDraft.set(encoded);
+      } finally { image.close(); }
+    } catch {
+      this.error.set('Não foi possível preparar o ícone. Tente outra imagem ou navegador.');
+    } finally { this.busy.set(false); }
+  }
+
+  removeLogo() {
+    this.logoDraft.set(null);
+    this.error.set('');
+    this.notice.set('');
+  }
   companyForm: Partial<ClientCompany> = this.emptyCompany();
   readonly editingCompany = signal<string|null>(null);
   readonly modules = computed(() => Object.entries(this.settings.preferences().modules)
@@ -25,7 +65,7 @@ export class Configuracoes {
   private emptyCompany(): Partial<ClientCompany> { return { name:'', document:'', contact:'', email:'' }; }
   async saveOrganization(): Promise<void> {
     this.error.set(''); this.notice.set(''); this.busy.set(true);
-    try { await this.settings.renameOrganization(this.organizationName); this.notice.set('Identidade da organização atualizada.'); }
+    try { await this.settings.saveIdentity(this.organizationName, this.logoDraft()); this.logoDraft.set(undefined); this.notice.set('Identidade da organização atualizada.'); }
     catch(e) { this.error.set(e instanceof Error ? e.message : 'Falha ao salvar organização.'); }
     finally { this.busy.set(false); }
   }
