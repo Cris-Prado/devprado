@@ -36,6 +36,7 @@ export class Navbar {
     const menu = [
       { title: 'Dashboard', path: '/dashboard', detail: 'Visão geral' },
       { title: 'Tarefas', path: '/tarefas', detail: 'Planejamento e prazos' },
+      { title: 'Anotações', path: '/anotacoes', detail: 'Editor de notas pessoais' },
       { title: 'Kanban', path: '/kanban', detail: 'Quadro de atividades' },
       { title: 'Agenda', path: '/agenda', detail: 'Compromissos e histórico' },
       { title: this.settings.moduleLabel('chamados', 'Chamados'), path: '/chamados', detail: 'Central de atendimento' },

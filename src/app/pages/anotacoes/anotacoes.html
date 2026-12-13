@@ -1,0 +1,48 @@
+<header>
+  <h1>Anotações</h1>
+  <span role="status">{{ status() }}</span>
+  <button [disabled]="!ready() || saving()" (click)="create()">+ Nova anotação</button>
+  <button class="primary" [disabled]="!dirty || saving()" (click)="save()">Salvar</button>
+</header>
+<nav aria-label="Anotações">
+  <button [class.selected]="!list" [disabled]="saving()" (click)="list = false">Editor</button>
+  <button [class.selected]="list" [disabled]="saving()" (click)="list = true">Minhas anotações</button>
+</nav>
+<section>
+  @if (list && ready()) {
+    <div class="collection">
+      @for (note of notes; track note.id; let i = $index) {
+        @if (note.updated_at || dirty || note.title || note.body) {
+          <div class="row">
+            <button [disabled]="saving()" (click)="open(i)">{{ note.title.trim() || 'Sem título' }}</button>
+            <button class="remove" [disabled]="saving()" (click)="remove(note)">Excluir</button>
+          </div>
+        } @else {
+          <p>Nenhuma anotação ainda. Clique em “Nova anotação” para começar.</p>
+        }
+      }
+    </div>
+  }
+  <article [hidden]="!ready() || list">
+    <input #title aria-label="Título da anotação" placeholder="Sem título" maxlength="160"
+      [value]="notes[index]?.title ?? ''" (input)="notes[index].title = title.value; changed()">
+    <div class="tools" role="group" aria-label="Formatação" (mousedown)="($any($event.target).closest('button')) && $event.preventDefault()">
+      <button title="Negrito" (click)="format('bold')"><b>N</b></button>
+      <button title="Itálico" (click)="format('italic')"><i>I</i></button>
+      <button title="Sublinhado" (click)="format('underline')"><u>S</u></button>
+      <label>Texto <input #ink type="color" value="#7357e8" (change)="format('foreColor', ink.value)"></label>
+      <label>Marca-texto <input #marker type="color" value="#ffea80" (change)="format('hiliteColor', marker.value)"></label>
+      <button title="Remover destaque" (click)="format('hiliteColor','transparent')">Sem destaque</button>
+      <select aria-label="Alinhamento" #align (change)="format(align.value); align.selectedIndex = 0">
+        <option disabled selected>Alinhar</option>
+        <option value="justifyLeft">Esquerda</option><option value="justifyCenter">Centralizar</option>
+        <option value="justifyRight">Direita</option><option value="justifyFull">Justificar</option>
+      </select>
+      <button title="Lista com pontos" (click)="format('insertUnorderedList')">• Lista</button>
+      <button title="Lista com letras" (click)="format('ordered','lower-alpha')">a.</button>
+      <button title="Lista numerada" (click)="format('ordered','decimal')">1.</button>
+    </div>
+    <div #editor class="editor" contenteditable="true" role="textbox" aria-label="Conteúdo da anotação"
+      aria-multiline="true" (input)="changed()" (paste)="paste($event)" (drop)="$event.preventDefault()"></div>
+  </article>
+</section>
