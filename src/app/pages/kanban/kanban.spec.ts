@@ -26,4 +26,39 @@ describe('Kanban cloud persistence', () => {
       columns: expect.arrayContaining([expect.objectContaining({ name: 'Revisão' })]),
     }));
   });
+
+  afterEach(() => { vi.restoreAllMocks(); });
+
+  it('preserves tasks, other positions and completion after reload', async () => {
+    values.set('org:test-org:devprado-tarefas', [{ id: 1 }, { id: 2, concluidaEm: '2026-01-01' }, { id: 3 }]);
+    const page = create(); await page.load();
+    page.newColumn = 'Revisão'; await page.addColumn();
+    const id = page.board().columns[3].id;
+    page.board.set({ ...page.board(), positions: { 1: id, 2: id, 3: 'progress', 4: id } });
+    vi.spyOn(window, 'confirm').mockReturnValue(true);
+    await page.deleteColumn(id);
+    await page.load();
+    expect(page.board().positions).toEqual({ 1: 'pending', 2: 'done', 3: 'progress' });
+    expect(page.columns()).toHaveLength(3);
+    expect(page.tasks()).toHaveLength(3);
+  });
+
+  it('protects defaults and keeps the column on cancellation or save failure', async () => {
+    const page = create(); await page.load();
+    page.newColumn = 'Revisão'; await page.addColumn();
+    const before = page.board();
+    const id = before.columns[3].id;
+    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false);
+    for (const column of before.columns) await page.deleteColumn(column.id);
+    expect(confirm).toHaveBeenCalledTimes(1);
+    expect(storage.save).toHaveBeenCalledTimes(1);
+    confirm.mockReturnValue(true);
+    storage.save.mockRejectedValueOnce(new Error('Falha'));
+    await page.deleteColumn(id);
+    expect(page.board()).toBe(before);
+    expect(page.error()).toBe('Falha');
+    expect(page.saving()).toBe(false);
+    await page.deleteColumn(id);
+    expect(page.columns()).toHaveLength(3);
+  });
 });

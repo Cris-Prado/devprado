@@ -6,8 +6,8 @@
   </header>
   <form class="column-form" (ngSubmit)="addColumn()">
     <div><label for="column-name">Nova coluna</label>
-      <input id="column-name" name="columnName" [(ngModel)]="newColumn" maxlength="40" placeholder="Ex.: Em revisão" [disabled]="!ready()" /></div>
-    <button type="submit" [disabled]="!ready() || !newColumn.trim()">+ Adicionar coluna</button>
+      <input id="column-name" name="columnName" [(ngModel)]="newColumn" maxlength="40" placeholder="Ex.: Em revisão" [disabled]="!ready() || saving()" /></div>
+    <button type="submit" [disabled]="!ready() || saving() || !newColumn.trim()">+ Adicionar coluna</button>
   </form>
   @if (error()) { <div class="error" role="alert">{{ error() }} @if (!ready()) { <button type="button" (click)="load()">Tentar novamente</button> }</div> }
   <p class="sr-only" aria-live="polite">{{ notice() }}</p>
@@ -16,14 +16,21 @@
       @for (column of columns(); track column.id) {
         <section class="column" [class.drop-target]="hovered() === column.id" [attr.aria-label]="column.name"
           (dragover)="dragOver($event, column.id)" (drop)="drop($event, column.id)">
-          <header class="column-header"><h2>{{ column.name }}</h2><span class="count">{{ column.tasks.length }}</span></header>
+          <header class="column-header">
+            <h2>{{ column.name }}</h2>
+            <span class="count">{{ column.tasks.length }}</span>
+            @if (canDelete(column.id)) {
+              <button class="delete-column" type="button" [disabled]="saving()"
+                [attr.aria-label]="'Excluir coluna ' + column.name" (click)="deleteColumn(column.id)">Excluir</button>
+            }
+          </header>
           <div class="cards">
             @for (task of column.tasks; track task.id) {
-              <article class="task-card" draggable="true" [class.dragging]="dragging() === task.id"
+              <article class="task-card" [draggable]="!saving()" [class.dragging]="dragging() === task.id"
                 (dragstart)="startDrag($event, task.id)" (dragend)="endDrag()">
                 <span class="priority">{{ task.prioridade }}</span><h3>{{ task.titulo }}</h3><p>{{ task.descricao }}</p>
                 <label [for]="'status-' + task.id">Mover para</label>
-                <select [id]="'status-' + task.id" [ngModel]="columnFor(task.id)" (ngModelChange)="move(task.id, $event)">
+                <select [disabled]="saving()" [id]="'status-' + task.id" [ngModel]="columnFor(task.id)" (ngModelChange)="move(task.id, $event)">
                   @for (option of board().columns; track option.id) { <option [value]="option.id">{{ option.name }}</option> }
                 </select>
               </article>
