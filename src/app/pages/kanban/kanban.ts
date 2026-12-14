@@ -10,6 +10,8 @@ const defaults = (): Board => ({ columns: [
   { id: 'pending', name: 'Pendente' }, { id: 'progress', name: 'Em andamento' }, { id: 'done', name: 'Concluído' },
 ], positions: {} });
 
+const defaultIds = new Set(defaults().columns.map(c => c.id));
+
 @Component({ changeDetection: ChangeDetectionStrategy.Eager, selector: 'app-kanban', imports: [FormsModule, RouterLink], templateUrl: './kanban.html', styleUrl: './kanban.css' })
 export class Kanban {
   private readonly storage = inject(WorkspaceStorageService);
@@ -18,6 +20,7 @@ export class Kanban {
   readonly tasks = signal<Task[]>([]); readonly board = signal<Board>(defaults());
   readonly error = signal(''); readonly notice = signal(''); readonly dragging = signal<number | null>(null);
   readonly hovered = signal<string | null>(null); readonly ready = signal(false);
+  readonly saving = signal(false);
   newColumn = '';
   readonly columns = computed(() => this.board().columns.map(c => ({ ...c,
     tasks: this.tasks().filter(t => this.columnFor(t.id) === c.id) })));
@@ -42,9 +45,11 @@ export class Kanban {
   }
   columnFor(id: number): string { return this.board().positions[String(id)] ?? this.board().columns[0].id; }
   private async save(board: Board): Promise<boolean> {
-    if (!this.ready()) return false;
+    if (!this.ready() || this.saving()) return false;
+    this.saving.set(true);
     try { await this.storage.save(this.boardKey, board); this.board.set(board); this.error.set(''); return true; }
     catch (e) { this.error.set(e instanceof Error ? e.message : 'Não foi possível salvar o quadro no banco de dados.'); return false; }
+    finally { this.saving.set(false); }
   }
   async addColumn(): Promise<void> {
     const name = this.newColumn.trim(); if (!name || name.length > 40) return;
@@ -53,18 +58,49 @@ export class Kanban {
       this.newColumn = ''; this.notice.set('Coluna ' + name + ' criada.');
     }
   }
+  canDelete(id: string): boolean {
+    return !defaultIds.has(id) && this.board().columns.some(c => c.id === id);
+  }
+
+  async deleteColumn(id: string): Promise<void> {
+    if (!this.ready() || this.saving() || !this.canDelete(id)) return;
+    const board = this.board();
+    const column = this.columns().find(c => c.id === id);
+    if (!column) return;
+    const columns = board.columns.filter(c => c.id !== id);
+    if (!columns.some(c => c.id === 'pending') || !columns.some(c => c.id === 'done')) {
+      this.error.set('Restaure as colunas Pendente e Concluído antes de excluir.');
+      return;
+    }
+    const message = column.tasks.length
+      ? 'As tarefas concluídas irão para “Concluído” e as demais para “Pendente”.'
+      : 'Esta coluna está vazia.';
+    if (!window.confirm('Excluir a coluna “' + column.name + '”?\n' + message)) return;
+
+    const positions = Object.fromEntries(Object.entries(board.positions).filter(([, target]) => target !== id));
+    for (const task of column.tasks) {
+      positions[String(task.id)] = task.concluidaEm ? 'done' : 'pending';
+    }
+    if (await this.save({ columns, positions })) {
+      this.notice.set('Coluna ' + column.name + ' excluída.');
+    }
+  }
+
   async move(id: number, column: string): Promise<void> {
     if (!this.tasks().some(t => t.id === id) || !this.board().columns.some(c => c.id === column)) return;
     if (await this.save({ ...this.board(), positions: { ...this.board().positions, [String(id)]: column } })) {
-      const task = this.tasks().find(t => t.id === id);
-      if (task) {
-        const isDone = this.board().columns.find(c => c.id === column)?.id === 'done' ||
-          /^concluid[oa]s?$/i.test(this.board().columns.find(c => c.id === column)?.name ?? '');
-        const updated = this.tasks().map(t => t.id === id ? { ...t, concluidaEm: isDone ? (t.concluidaEm ?? new Date().toISOString()) : undefined } : t);
-        try { await this.storage.save(this.tasksKey, updated); this.tasks.set(updated); }
-        catch (e) { this.error.set(e instanceof Error ? e.message : 'O status foi alterado, mas não foi possível atualizar a conclusão da tarefa.'); }
-      }
-      this.notice.set('Tarefa movida para ' + this.board().columns.find(c => c.id === column)!.name + '.');
+      this.saving.set(true);
+      try {
+        const task = this.tasks().find(t => t.id === id);
+        if (task) {
+          const isDone = this.board().columns.find(c => c.id === column)?.id === 'done' ||
+            /^concluid[oa]s?$/i.test(this.board().columns.find(c => c.id === column)?.name ?? '');
+          const updated = this.tasks().map(t => t.id === id ? { ...t, concluidaEm: isDone ? (t.concluidaEm ?? new Date().toISOString()) : undefined } : t);
+          try { await this.storage.save(this.tasksKey, updated); this.tasks.set(updated); }
+          catch (e) { this.error.set(e instanceof Error ? e.message : 'O status foi alterado, mas não foi possível atualizar a conclusão da tarefa.'); }
+        }
+        this.notice.set('Tarefa movida para ' + this.board().columns.find(c => c.id === column)!.name + '.');
+      } finally { this.saving.set(false); }
     }
   }
   startDrag(event: DragEvent, id: number): void {
