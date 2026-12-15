@@ -15,6 +15,13 @@
     <button type="button" popovertarget="deadline-notifications" popovertargetaction="hide"
       aria-label="Fechar notificações">×</button>
   </header>
+  <div class="device">
+    <button type="button" [disabled]="device.blocked()" (click)="device.toggle()">
+      {{ device.state() === 'on' ? 'Desativar neste aparelho' : 'Ativar neste aparelho' }}
+    </button>
+    @if (device.error(); as error) { <p role="alert">{{ error }}</p> }
+    @else if (device.state() === 'on') { <p role="status">Avisos do sistema ativados neste aparelho.</p> }
+  </div>
   <fieldset [disabled]="!notifications.preferencesReady() || notifications.saving()">
     <legend>Ativar avisos</legend>
     @for (module of modules; track module.key) {

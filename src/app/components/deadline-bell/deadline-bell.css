@@ -74,3 +74,6 @@ label input { accent-color: var(--accent); }
 li { border-top: 1px solid var(--border); }
 li a { display: grid; gap: 4px; padding: 8px 4px; overflow-wrap: anywhere; }
 li a:hover { background: var(--surface-hover); }
+
+.device { display: grid; gap: 6px; justify-items: start; margin: 10px 0; }
+.device button:disabled { opacity: .55; cursor: default; }

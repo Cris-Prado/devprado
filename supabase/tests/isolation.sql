@@ -101,3 +101,5 @@ do $$ begin
     then raise exception 'Anonymous users can execute workspace functions'; end if;
 end $$;
 \echo 'RLS and data preservation checks passed.'
+
+\ir deadline_push.sql

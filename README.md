@@ -90,3 +90,26 @@ Antes de publicar, valide manualmente cadastro e confirmação por e-mail, senha
 ## Hospedagem
 
 Publique o conteúdo de `dist/devprado/browser`. Configure o servidor para retornar `index.html` nas rotas da aplicação, inclusive `/auth/callback`, e servir os arquivos estáticos normalmente. Sem esse fallback, abrir ou atualizar uma rota diretamente pode retornar 404.
+
+### Notificações de prazo no aparelho
+
+O sino permite ativar Web Push em cada navegador compatível. O dispositivo é
+vinculado à sessão atual e os avisos do sistema mostram informações genéricas,
+sem títulos ou dados do workspace. O envio roda no servidor uma vez por minuto.
+No iPhone, adicione o DevPrado à Tela de Início e abra por lá para ativar.
+
+Para habilitar em um ambiente Supabase:
+
+1. Aplique a migração de notificações e habilite Cron, pg_net e Vault no projeto.
+2. Gere um par VAPID próprio do ambiente e um segredo aleatório para o agendador.
+   Configure `DEADLINE_VAPID_PUBLIC_KEY`, `DEADLINE_VAPID_PRIVATE_KEY` e
+   `DEADLINE_JOB_SECRET` como segredos da Edge Function. Use a mesma chave
+   pública em `public.deadline_push_config.public_key` (linha `id = true`).
+   Mantenha a chave privada e o segredo fora do Git e do frontend.
+3. Publique `deadline-push` com `--no-verify-jwt`. A função valida o segredo no
+   cabeçalho `x-devprado-job` e rejeita chamadas sem ele.
+4. No Vault, cadastre `deadline_push_url` com a URL completa da função e
+   `deadline_push_job_secret` com o mesmo segredo do agendador. Execute
+   `supabase/deployment/deadline_push_cron.sql` para configurar a execução por minuto.
+5. Em um aparelho de teste, ative o sino e cadastre um prazo futuro. Feche a aba
+   e confira o aviso após o vencimento.

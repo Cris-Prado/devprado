@@ -2,6 +2,7 @@ import { DatePipe } from '@angular/common';
 import { Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { deadlineModules } from '../../core/models/overdue-notice';
+import { DeadlineDevice } from '../../core/services/deadline-device';
 import { DeadlineNotifications } from '../../core/services/deadline-notifications';
 
 @Component({
@@ -9,9 +10,10 @@ import { DeadlineNotifications } from '../../core/services/deadline-notification
   imports: [DatePipe, RouterLink],
   templateUrl: './deadline-bell.html',
   styleUrl: './deadline-bell.css',
-  providers: [DeadlineNotifications],
+  providers: [DeadlineNotifications, DeadlineDevice],
 })
 export class DeadlineBell {
+  readonly device = inject(DeadlineDevice);
   readonly notifications = inject(DeadlineNotifications);
   readonly modules = deadlineModules;
 
