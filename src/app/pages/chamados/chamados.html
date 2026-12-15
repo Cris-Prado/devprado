@@ -74,6 +74,7 @@
             </select>
           </label>
           <label>Atendimento agendado<input type="date" name="agendamento" [(ngModel)]="form.agendadoPara"></label>
+          <label>Prazo de resolução<input type="datetime-local" name="prazo" [(ngModel)]="form.prazo"></label>
           <label class="wide">Solução aplicada<textarea name="solucao" [(ngModel)]="form.solucao" rows="3" placeholder="Descreva os procedimentos realizados e os testes efetuados."></textarea></label>
           <label class="wide">Observações<textarea name="observacoes" [(ngModel)]="form.observacoes" rows="2" placeholder="Informações adicionais, dependências ou retorno combinado."></textarea></label>
         </div>
@@ -107,7 +108,7 @@
       </div>
       @if (invalidPeriod()) { <p class="error" role="alert">A data inicial deve ser anterior ou igual à data final.</p> }
       @if(loading()){<p class="muted">Carregando chamados...</p>}
-      @for(t of filtered();track t.id){<article class="ticket"><div class="ticket-top"><span class="ticket-id">{{t.id}}</span><span class="status">{{t.status}}</span></div><h3>{{t.titulo}}</h3><p>{{t.descricao}}</p><div class="meta">{{t.solicitante}} · {{t.empresa}} / {{t.setor}} · {{t.prioridade}}</div><div class="meta">{{t.categoria}} · {{t.canal}} · {{t.createdAt|date:'dd/MM/yyyy HH:mm'}}</div>@if (t.agendadoPara) { <div class="meta">Agendado para {{ t.agendadoPara | date:"dd/MM/yyyy" }}</div> }@if(t.solucao){<p class="solution"><b>Solução:</b> {{t.solucao}}</p>}<div class="ticket-actions"><button type="button" class="secondary" [disabled]="busy()" (click)="edit(t,f,formHeading)">Editar</button><button type="button" class="danger" [disabled]="busy()" (click)="remove(t,f)">Excluir</button></div></article>}@empty{<p class="empty">Nenhum chamado encontrado.</p>}
+      @for(t of filtered();track t.id){<article class="ticket"><div class="ticket-top"><span class="ticket-id">{{t.id}}</span><span class="status">{{t.status}}</span></div><h3>{{t.titulo}}</h3><p>{{t.descricao}}</p><div class="meta">{{t.solicitante}} · {{t.empresa}} / {{t.setor}} · {{t.prioridade}}</div><div class="meta">{{t.categoria}} · {{t.canal}} · {{t.createdAt|date:'dd/MM/yyyy HH:mm'}}</div>@if (t.agendadoPara) { <div class="meta">Agendado para {{ t.agendadoPara | date:"dd/MM/yyyy" }}</div> }@if (t.prazo) { <div class="meta">Prazo de resolução: {{ t.prazo | date:"dd/MM/yyyy HH:mm" }}</div> }@if(t.solucao){<p class="solution"><b>Solução:</b> {{t.solucao}}</p>}<div class="ticket-actions"><button type="button" class="secondary" [disabled]="busy()" (click)="edit(t,f,formHeading)">Editar</button><button type="button" class="danger" [disabled]="busy()" (click)="remove(t,f)">Excluir</button></div></article>}@empty{<p class="empty">Nenhum chamado encontrado.</p>}
     </section>
   </div>
 </section>

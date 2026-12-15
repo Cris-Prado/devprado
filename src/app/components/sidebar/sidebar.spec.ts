@@ -30,13 +30,14 @@ it('hides modules when their settings are switched off and restores them when en
   const menu: HTMLElement = sidebar.nativeElement.querySelector('nav');
   const panel: HTMLElement = config.nativeElement;
   const checkboxes = [...panel.querySelectorAll<HTMLInputElement>('input[type=checkbox]')];
-  expect(checkboxes).toHaveLength(5);
+  const moduleCount = Object.keys(settings.preferences().modules).length;
+  expect(checkboxes).toHaveLength(moduleCount);
   for (const checkbox of checkboxes) checkbox.click();
   await config.whenStable();
   sidebar.detectChanges();
 
   expect([...menu.querySelectorAll('a')].map(link => link.textContent?.trim())).toEqual(['Configurações']);
-  expect(storage.save).toHaveBeenCalledTimes(5);
+  expect(storage.save).toHaveBeenCalledTimes(moduleCount);
 
   checkboxes[0].click();
   await config.whenStable();

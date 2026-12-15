@@ -1,12 +1,11 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
+import { isDoneColumn, KanbanBoard } from '../../core/models/kanban-board';
 import { WorkspaceStorageService } from '../../core/services/workspace-storage';
 
 interface Task { id: number; titulo: string; descricao: string; prioridade: string; dataTermino?: string; concluidaEm?: string; }
-interface Column { id: string; name: string; }
-interface Board { columns: Column[]; positions: Record<string, string>; }
-const defaults = (): Board => ({ columns: [
+const defaults = (): KanbanBoard => ({ columns: [
   { id: 'pending', name: 'Pendente' }, { id: 'progress', name: 'Em andamento' }, { id: 'done', name: 'Concluído' },
 ], positions: {} });
 
@@ -15,7 +14,7 @@ export class Kanban {
   private readonly storage = inject(WorkspaceStorageService);
   private tasksKey = '';
   private boardKey = '';
-  readonly tasks = signal<Task[]>([]); readonly board = signal<Board>(defaults());
+  readonly tasks = signal<Task[]>([]); readonly board = signal<KanbanBoard>(defaults());
   readonly error = signal(''); readonly notice = signal(''); readonly dragging = signal<number | null>(null);
   readonly hovered = signal<string | null>(null); readonly ready = signal(false);
   newColumn = '';
@@ -29,7 +28,7 @@ export class Kanban {
       this.tasksKey = await this.storage.organizationKey('devprado-tarefas');
       this.boardKey = await this.storage.organizationKey('devprado-kanban');
       const [tasks, board] = await Promise.all([
-        this.storage.load<Task[]>(this.tasksKey, []), this.storage.load<Board>(this.boardKey, defaults()),
+        this.storage.load<Task[]>(this.tasksKey, []), this.storage.load<KanbanBoard>(this.boardKey, defaults()),
       ]);
       if (!Array.isArray(tasks) || !board || !Array.isArray(board.columns) || !board.columns.length ||
         !board.columns.every(c => c && typeof c.id === 'string' && typeof c.name === 'string') ||
@@ -41,7 +40,7 @@ export class Kanban {
     } catch (e) { this.error.set(e instanceof Error ? e.message : 'Não foi possível carregar o Kanban do banco de dados.'); }
   }
   columnFor(id: number): string { return this.board().positions[String(id)] ?? this.board().columns[0].id; }
-  private async save(board: Board): Promise<boolean> {
+  private async save(board: KanbanBoard): Promise<boolean> {
     if (!this.ready()) return false;
     try { await this.storage.save(this.boardKey, board); this.board.set(board); this.error.set(''); return true; }
     catch (e) { this.error.set(e instanceof Error ? e.message : 'Não foi possível salvar o quadro no banco de dados.'); return false; }
@@ -58,8 +57,7 @@ export class Kanban {
     if (await this.save({ ...this.board(), positions: { ...this.board().positions, [String(id)]: column } })) {
       const task = this.tasks().find(t => t.id === id);
       if (task) {
-        const isDone = this.board().columns.find(c => c.id === column)?.id === 'done' ||
-          /^concluid[oa]s?$/i.test(this.board().columns.find(c => c.id === column)?.name ?? '');
+        const isDone = isDoneColumn(this.board().columns.find(c => c.id === column));
         const updated = this.tasks().map(t => t.id === id ? { ...t, concluidaEm: isDone ? (t.concluidaEm ?? new Date().toISOString()) : undefined } : t);
         try { await this.storage.save(this.tasksKey, updated); this.tasks.set(updated); }
         catch (e) { this.error.set(e instanceof Error ? e.message : 'O status foi alterado, mas não foi possível atualizar a conclusão da tarefa.'); }

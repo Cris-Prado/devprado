@@ -3,6 +3,7 @@ import { DestroyRef, Injectable, computed, inject, signal } from '@angular/core'
 import { AuthService } from './auth';
 import { SupabaseService } from './supabase';
 import { WorkspaceStorageService } from './workspace-storage';
+import type { DeadlinePreferences } from '../models/overdue-notice';
 import { databaseError } from './database-error';
 
 export type ThemeMode = 'light' | 'dark';
@@ -12,6 +13,7 @@ export interface UserPreferences {
   theme: ThemeMode;
   accent: AccentColor;
   modules: Record<string, ModulePreference>;
+  notifications?: DeadlinePreferences;
 }
 export interface Organization { id: string; name: string; role: string; logo?: string | null; }
 export interface ClientCompany { id: string; name: string; document: string; contact: string; email: string; created_at?: string; }
@@ -121,7 +123,7 @@ export class WorkspaceSettingsService {
   private normalizePreferences(value: Partial<UserPreferences> | null): UserPreferences {
     const modules = { ...defaults.modules, ...(value?.modules ?? {}) };
     return { theme: value?.theme === 'dark' ? 'dark' : 'light',
-      accent: value?.accent && value.accent in accents ? value.accent : 'purple', modules };
+      accent: value?.accent && value.accent in accents ? value.accent : 'purple', modules, notifications: value?.notifications };
   }
 
   savePreferences(update: (current: UserPreferences) => UserPreferences): Promise<void> {

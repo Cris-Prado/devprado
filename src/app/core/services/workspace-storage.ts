@@ -1,4 +1,5 @@
 import { DestroyRef, Injectable, inject } from '@angular/core';
+import { Subject } from 'rxjs';
 import { AuthService } from './auth';
 import { SupabaseService } from './supabase';
 import { databaseError } from './database-error';
@@ -11,6 +12,8 @@ export class WorkspaceStorageService {
   private readonly supabase = inject(SupabaseService).client;
   private readonly generation = this.auth.generation;
   private readonly abort = new AbortController();
+  private readonly savedKeys = new Subject<string>();
+  readonly changes = this.savedKeys.asObservable();
   private cachedOrganization: { userId: string; organizationId: string } | null = null;
   private organizationRequest: Promise<string> | null = null;
 
@@ -134,8 +137,9 @@ export class WorkspaceStorageService {
     await this.userId();
     this.assertSession();
     const scope = this.organizationScope(key);
-    if (scope) return this.saveOrganization(scope, value);
-    await this.saveWithUser(key, value);
+    if (scope) await this.saveOrganization(scope, value);
+    else await this.saveWithUser(key, value);
+    this.savedKeys.next(key);
   }
 
   async remove(key: string): Promise<void> {
@@ -149,6 +153,7 @@ export class WorkspaceStorageService {
     const { error } = await filtered.setHeader('Authorization', this.authorization()).abortSignal(this.abort.signal);
     this.assertSession();
     if (error) throw databaseError(error);
+    this.savedKeys.next(key);
   }
 
   private readLegacyLocal<T>(key: string): T | null {

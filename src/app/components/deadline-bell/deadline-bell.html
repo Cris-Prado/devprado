@@ -1,0 +1,53 @@
+<button class="bell" type="button" popovertarget="deadline-notifications"
+  [attr.aria-label]="'Notificações de prazo, ' + notifications.notices().length + ' em atraso'">
+  <svg viewBox="0 0 24 24" aria-hidden="true">
+    <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9m-8 12a2 2 0 0 0 4 0"/>
+  </svg>
+  @if (notifications.notices().length; as count) {
+    <span class="count" aria-hidden="true">{{ count > 99 ? '99+' : count }}</span>
+  }
+</button>
+
+<section #panel id="deadline-notifications" popover="auto" aria-labelledby="deadline-notifications-title"
+  (toggle)="refreshOnOpen(panel)">
+  <header>
+    <h2 id="deadline-notifications-title">Notificações de prazo</h2>
+    <button type="button" popovertarget="deadline-notifications" popovertargetaction="hide"
+      aria-label="Fechar notificações">×</button>
+  </header>
+  <fieldset [disabled]="!notifications.preferencesReady() || notifications.saving()">
+    <legend>Ativar avisos</legend>
+    @for (module of modules; track module.key) {
+      <label>
+        <input type="checkbox" [checked]="notifications.enabled()[module.key] !== false"
+          (change)="notifications.setEnabled(module.key, $event)">
+        {{ module.label }}
+      </label>
+    }
+  </fieldset>
+  @if (notifications.preferenceError(); as error) { <p role="alert">{{ error }}</p> }
+
+  @if (notifications.error(); as error) {
+    <p role="alert">{{ error }}</p>
+    <button type="button" (click)="notifications.refresh()">Atualizar</button>
+  } @else if (!notifications.ready()) {
+    <p role="status">Carregando prazos…</p>
+  } @else if (!notifications.notices().length) {
+    <p role="status">Nenhum atraso nas categorias ativadas.</p>
+  }
+
+  <ul aria-label="Itens em atraso">
+    @for (notice of notifications.notices(); track notice.id) {
+      <li>
+        @for (module of modules; track module.key) {
+          @if (module.key === notice.module) {
+            <a [routerLink]="module.route" (click)="panel.hidePopover()">
+              <strong>{{ notice.title }}</strong>
+              <small>{{ module.label }} · Prazo {{ notice.deadline | date:(notice.dateOnly ? 'dd/MM/yyyy' : 'dd/MM/yyyy HH:mm') }}</small>
+            </a>
+          }
+        }
+      </li>
+    }
+  </ul>
+</section>

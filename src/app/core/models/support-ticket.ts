@@ -26,6 +26,7 @@ export interface SupportTicket {
   resolucao: string;
   encerradoEm?: string;
   agendadoPara?: string;
+  prazo?: string;
   solucao: string;
   observacoes: string;
 }
