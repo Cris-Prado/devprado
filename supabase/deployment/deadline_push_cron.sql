@@ -1,6 +1,18 @@
--- Run after configuring the function and the secrets in Vault.
--- deadline_push_url is the complete Edge Function URL.
--- deadline_push_job_secret must match DEADLINE_JOB_SECRET in the Edge Function.
+-- Supply the full deployment URL in the Vault entry deadline_push_url before running this script.
+create extension if not exists pg_cron;
+create extension if not exists pg_net;
+
+do $$
+begin
+  if not exists (select from vault.secrets where name = 'deadline_push_url') then
+    raise exception 'The deadline_push_url secret is missing from Vault';
+  end if;
+  if not exists (select from vault.secrets where name = 'deadline_push_job_secret') then
+    perform vault.create_secret(encode(extensions.gen_random_bytes(32), 'hex'), 'deadline_push_job_secret');
+  end if;
+end
+$$;
+
 select cron.schedule('devprado-deadline-push', '* * * * *', $job$
   select net.http_post(
     url := (select decrypted_secret from vault.decrypted_secrets where name = 'deadline_push_url'),

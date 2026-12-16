@@ -100,16 +100,12 @@ No iPhone, adicione o DevPrado à Tela de Início e abra por lá para ativar.
 
 Para habilitar em um ambiente Supabase:
 
-1. Aplique a migração de notificações e habilite Cron, pg_net e Vault no projeto.
-2. Gere um par VAPID próprio do ambiente e um segredo aleatório para o agendador.
-   Configure `DEADLINE_VAPID_PUBLIC_KEY`, `DEADLINE_VAPID_PRIVATE_KEY` e
-   `DEADLINE_JOB_SECRET` como segredos da Edge Function. Use a mesma chave
-   pública em `public.deadline_push_config.public_key` (linha `id = true`).
-   Mantenha a chave privada e o segredo fora do Git e do frontend.
-3. Publique `deadline-push` com `--no-verify-jwt`. A função valida o segredo no
-   cabeçalho `x-devprado-job` e rejeita chamadas sem ele.
-4. No Vault, cadastre `deadline_push_url` com a URL completa da função e
-   `deadline_push_job_secret` com o mesmo segredo do agendador. Execute
+1. Aplique as duas migrações de notificações. O projeto deve ter o Vault e pgcrypto habilitados.
+2. Publique `deadline-push` com `--no-verify-jwt`. A função autentica o agendador
+   com um segredo gerado no banco e guardado no Vault.
+3. Cadastre no Vault `deadline_push_url` com a URL completa da função e execute
    `supabase/deployment/deadline_push_cron.sql` para configurar a execução por minuto.
+   A primeira execução autorizada inicializa o par VAPID. A chave privada fica
+   no Vault e a chave pública fica disponível para ativação dos dispositivos.
 5. Em um aparelho de teste, ative o sino e cadastre um prazo futuro. Feche a aba
    e confira o aviso após o vencimento.

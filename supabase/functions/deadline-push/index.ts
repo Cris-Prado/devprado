@@ -4,9 +4,6 @@ import webpush from 'npm:web-push@3.6.7';
 const labels: Record<string, string> = { agenda: 'Agenda', kanban: 'Kanban', chamados: 'Chamados' };
 const url = Deno.env.get('SUPABASE_URL') ?? '';
 const serviceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '';
-const publicKey = Deno.env.get('DEADLINE_VAPID_PUBLIC_KEY') ?? '';
-const privateKey = Deno.env.get('DEADLINE_VAPID_PRIVATE_KEY') ?? '';
-const jobSecret = Deno.env.get('DEADLINE_JOB_SECRET') ?? '';
 const subject = 'https://devprado.com/';
 
 interface Delivery {
@@ -31,14 +28,52 @@ function allowedEndpoint(value: string): boolean {
   }
 }
 
+interface SigningKeys {
+  public_key: string | null;
+  private_key: string | null;
+}
+
+async function generateSigningKeys() {
+  const keys = await crypto.subtle.generateKey({ name: 'ECDSA', namedCurve: 'P-256' }, true, ['sign', 'verify']);
+  const [rawPublicKey, privateKey] = await Promise.all([
+    crypto.subtle.exportKey('raw', keys.publicKey),
+    crypto.subtle.exportKey('jwk', keys.privateKey),
+  ]);
+  const publicKey = btoa(String.fromCharCode(...new Uint8Array(rawPublicKey)))
+    .replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  if (!privateKey.d) throw new Error('Missing signing key');
+  return { p_public_key: publicKey, p_private_key: privateKey.d };
+}
+
 Deno.serve(async request => {
   if (request.method !== 'POST') return new Response(null, { status: 405 });
-  if (!jobSecret || request.headers.get('x-devprado-job') !== jobSecret) {
-    return new Response(null, { status: 401 });
-  }
-  if (!url || !serviceKey || !publicKey || !privateKey) return new Response(null, { status: 503 });
-  webpush.setVapidDetails(subject, publicKey, privateKey);
+  const jobSecret = request.headers.get('x-devprado-job') ?? '';
+  if (!/^[a-f0-9]{64}$/.test(jobSecret)) return new Response(null, { status: 401 });
+  if (!url || !serviceKey) return new Response(null, { status: 503 });
+
   const supabase = createClient(url, serviceKey, { auth: { persistSession: false } });
+  const { data: existingKeys, error: signingError } = await supabase
+    .rpc('deadline_push_signing_keys', { p_job_secret: jobSecret });
+  if (signingError) {
+    console.error('Unable to read deadline signing keys', signingError.code);
+    return new Response(null, { status: 500 });
+  }
+  if (!existingKeys) return new Response(null, { status: 401 });
+
+  try {
+    let keys = existingKeys as SigningKeys;
+    if (!keys.public_key || !keys.private_key) {
+      const { data: initializedKeys, error: initializationError } = await supabase
+        .rpc('deadline_push_signing_keys', { p_job_secret: jobSecret, ...await generateSigningKeys() });
+      if (initializationError || !initializedKeys) throw new Error('Unable to initialize signing keys');
+      keys = initializedKeys as SigningKeys;
+    }
+    if (!keys.public_key || !keys.private_key) throw new Error('Missing signing keys');
+    webpush.setVapidDetails(subject, keys.public_key, keys.private_key);
+  } catch {
+    console.error('Unable to configure deadline push signing');
+    return new Response(null, { status: 500 });
+  }
   const { data, error } = await supabase.rpc('claim_deadline_push_deliveries');
   if (error) {
     console.error('Unable to claim deadline deliveries', error.code);
