@@ -1,7 +1,7 @@
 import { DatePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { FormsModule, NgForm } from '@angular/forms';
-import { recordDay } from '../../core/models/local-date';
+import { localDateKey, recordDay } from '../../core/models/local-date';
 import {
   defaultTicketStatuses, isOpenTicket, searchText, SupportTicket, TicketPhase, ticketPhase, TicketStatusOption,
 } from '../../core/models/support-ticket';
@@ -22,7 +22,7 @@ const catalogDefaults = (): TicketCatalog => ({
 const emptyForm = (): TicketForm => ({
   solicitante: '', empresa: '', setor: '', canal: 'Presencial', tipo: '', categoria: '',
   titulo: '', descricao: '', prioridade: 'Média', responsavel: '', status: 'Aberto',
-  agendadoPara: '', solucao: '', observacoes: '',
+  agendadoPara: '', prazo: '', solucao: '', observacoes: '',
 });
 
 @Component({
@@ -134,7 +134,10 @@ export class Chamados {
 
   edit(ticket: SupportTicket, form: NgForm, heading?: HTMLElement): void {
     this.editing.set(ticket.id);
-    this.form = { ...ticket };
+    const date = new Date(ticket.prazo ?? '');
+    const prazo = Number.isFinite(date.getTime())
+      ? localDateKey(date) + 'T' + date.toTimeString().slice(0, 5) : '';
+    this.form = { ...ticket, prazo };
     form.resetForm(this.form);
     heading?.focus();
   }
@@ -203,6 +206,11 @@ export class Chamados {
     if (form.invalid || !this.ready() || this.busy()) return;
     const previous = this.tickets().find(ticket => ticket.id === this.editing());
     if (this.editing() && !previous) return;
+    const prazo = this.form.prazo ? new Date(this.form.prazo) : null;
+    if (prazo && !Number.isFinite(prazo.getTime())) {
+      this.showError(null, 'Informe um prazo válido para o chamado.');
+      return;
+    }
     const now = new Date().toISOString();
     const phase = previous?.status === this.form.status
       ? ticketPhase(previous)
@@ -211,6 +219,7 @@ export class Chamados {
       ...this.form,
       id: previous?.id ?? `CH-${new Date(now).getFullYear()}-${crypto.randomUUID().slice(0, 8).toUpperCase()}`,
       createdAt: previous?.createdAt ?? now,
+      prazo: prazo?.toISOString(),
       categoria: this.form.categoria.trim(),
       tipo: this.form.tipo.trim(),
       responsavel: this.form.responsavel.trim(),

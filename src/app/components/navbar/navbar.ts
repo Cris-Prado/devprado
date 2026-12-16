@@ -4,6 +4,7 @@ import { Router, RouterLink } from '@angular/router';
 import { WorkspaceSettingsService } from '../../core/services/workspace-settings';
 import { WorkspaceStorageService } from '../../core/services/workspace-storage';
 import { ProfilePhotoService } from '../../core/services/profile-photo';
+import { DeadlineBell } from '../deadline-bell/deadline-bell';
 import { ProfileAvatar } from '../../shared/components/profile-avatar/profile-avatar';
 
 interface SearchResult { title: string; detail: string; path: string; kind: string; }
@@ -13,7 +14,7 @@ interface RecordSearch { titulo?: string; descricao?: string; data?: string; hor
 @Component({
   changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-navbar',
-  imports: [RouterLink, ProfileAvatar],
+  imports: [RouterLink, ProfileAvatar, DeadlineBell],
   templateUrl: './navbar.html',
   styleUrl: './navbar.css',
 })

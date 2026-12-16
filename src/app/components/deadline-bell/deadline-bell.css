@@ -1,0 +1,79 @@
+.bell {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  background: var(--surface-hover);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  color: var(--text);
+  cursor: pointer;
+}
+
+.bell svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.count {
+  position: absolute;
+  top: -6px;
+  right: -5px;
+  min-width: 18px;
+  padding: 2px 4px;
+  border-radius: 12px;
+  background: #ad2138;
+  color: white;
+  font-size: 10px;
+  line-height: 14px;
+}
+
+[popover] {
+  inset: 64px 16px auto auto;
+  margin: 0;
+  width: min(360px, calc(100vw - 32px));
+  max-height: min(460px, calc(100dvh - 80px));
+  padding: 14px;
+  overflow: auto;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  box-shadow: 0 12px 26px #0f172a33;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+}
+
+header, fieldset {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+header { justify-content: space-between; }
+h2 { font-size: 15px; }
+section button {
+  padding: 3px 8px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--surface-hover);
+  color: var(--text);
+  cursor: pointer;
+}
+
+fieldset { flex-wrap: wrap; border: 0; padding: 4px 0 12px; }
+label { display: flex; gap: 4px; align-items: center; }
+legend, small, p { color: var(--muted); }
+label, legend, small, p { font-size: 12px; }
+label input { accent-color: var(--accent); }
+li { border-top: 1px solid var(--border); }
+li a { display: grid; gap: 4px; padding: 8px 4px; overflow-wrap: anywhere; }
+li a:hover { background: var(--surface-hover); }
+
+.device { display: grid; gap: 6px; justify-items: start; margin: 10px 0; }
+.device button:disabled { opacity: .55; cursor: default; }
